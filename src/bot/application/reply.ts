@@ -1,15 +1,19 @@
+import { BOT_HISTORY_LIMIT } from "../../config/bot";
+import type { ChatTurn } from "../../config/chat";
 import { createLogger } from "../../lib/logger";
 import { execute } from "../domain/actions";
 import { parseCommand } from "../domain/commands";
 import { norm } from "../domain/faq";
 import { KNOWLEDGE, type BotLocale } from "../domain/knowledge";
+import { buildMenu } from "../domain/menu";
+import type { UserData } from "../domain/types";
 import type { Deps } from "./ports";
 import { answerPublic } from "./publicReply";
 
 const log = createLogger("bot");
 
 export type Reply = { text: string; menu: string[] };
-export type ReplyInput = { text: string; chatId: number; updateId: number; locale: BotLocale };
+export type ReplyInput = { text: string; chatId: number; updateId: number; locale: BotLocale; firstName?: string };
 
 /**
  * Caso de uso: decide cómo responder a un mensaje.
@@ -17,47 +21,125 @@ export type ReplyInput = { text: string; chatId: number; updateId: number; local
  * [público] FAQ → IA de preguntas → mensaje por defecto.
  * Devuelve null cuando el mensaje es un reintento ya procesado.
  */
-export async function buildReply({ text, chatId, updateId, locale }: ReplyInput, deps: Deps): Promise<Reply | null> {
-  const k = KNOWLEDGE[locale];
+export async function buildReply({ text, chatId, updateId, locale, firstName }: ReplyInput, deps: Deps): Promise<Reply | null> {
   const allowed = deps.isAllowed(chatId);
-  const store = allowed ? deps.store : null;
-  const menu = store ? k.menuPersonal : k.menu;
+  const maybeStore = allowed ? deps.store : null;
+
+  // Cargamos el perfil antes de elegir idioma y menú. Si Redis falla, seguimos en modo público.
+  let data: UserData | null = null;
+  if (maybeStore) {
+    try {
+      data = await maybeStore.load(chatId);
+    } catch (e) {
+      log.error("fallo al cargar datos personales", e);
+    }
+  }
+  const store = data ? maybeStore : null;
+
+  const profileLocale = data?.profile?.locale;
+  const resolvedLocale: BotLocale = profileLocale === "es" || profileLocale === "en" ? profileLocale : locale;
+  const k = KNOWLEDGE[resolvedLocale];
+  const T = (es: string, en: string) => (resolvedLocale === "es" ? es : en);
+  const today = deps.today();
+  const menu = store && data ? buildMenu(k, data, today) : k.menu;
+  const tone = data?.profile?.tone;
+
+  // Memoria corta: solo chats autorizados, y se escribe aunque la acción no cambie los datos.
+  let history: ChatTurn[] = [];
+  if (store && deps.history) {
+    try {
+      history = await deps.history.load(chatId);
+    } catch (e) {
+      log.error("fallo al cargar memoria", e);
+    }
+  }
+
+  // Nombre inicial desde Telegram; el usuario siempre puede cambiarlo con «llámame X».
+  if (store && data && firstName && !data.profile?.name) {
+    const name = firstName.replace(/\s+/g, " ").trim().slice(0, 40);
+    if (name) data.profile = { ...data.profile, name };
+  }
+
+  if (store && data && updateId <= data.lastUpdate) return null; // reintento de Telegram: ya lo procesamos
+
+  const finish = async (reply: Reply, rememberTurn = true): Promise<Reply> => {
+    if (store && data) {
+      data.lastUpdate = updateId;
+      try {
+        await store.save(chatId, data);
+      } catch (e) {
+        log.error("fallo al guardar datos personales", e);
+      }
+      if (deps.history && rememberTurn) {
+        const turns = [...history, { role: "user" as const, content: text }, { role: "assistant" as const, content: reply.text }];
+        try {
+          await deps.history.save(chatId, turns.slice(-BOT_HISTORY_LIMIT));
+        } catch (e) {
+          log.error("fallo al guardar memoria", e);
+        }
+      }
+    }
+    return reply;
+  };
 
   if (/^\/id\b/i.test(text)) {
-    // Diagnóstico: solo indica si cada pieza está configurada, sin mostrar secretos.
-    return {
+    return finish({
       menu,
       text: [
         `chat id: ${chatId}`,
         `autorizado (TELEGRAM_ALLOWED_CHAT_IDS): ${allowed ? "sí" : "no"}`,
         `Upstash configurado: ${deps.store ? "sí" : "no"}`,
         `Groq configurado: ${deps.agent ? "sí" : "no"}`,
+        `nombre: ${data?.profile?.name ?? "—"}`,
+        `idioma guardado: ${data?.profile?.locale ?? "—"}`,
+        `tono: ${data?.profile?.tone ?? "—"}`,
       ].join("\n"),
-    };
+    });
   }
-  if (/^\/(start|help)\b/i.test(text)) return { text: store ? k.welcomePersonal : k.welcome, menu };
 
-  const isMenuLabel = [...KNOWLEDGE.es.menu, ...KNOWLEDGE.en.menu].some((l) => norm(l) === norm(text));
+  if (/^\/(start|help)\b/i.test(text)) {
+    const name = data?.profile?.name;
+    const greeting = name ? `${T("¡Hola", "Hi")}, ${name}! ` : "";
+    return finish({ text: greeting + (store ? k.welcomePersonal : k.welcome), menu });
+  }
 
-  if (store && !isMenuLabel) {
+  if (/^\/(nuevo|new|reset|reiniciar)\b/i.test(text)) {
+    if (deps.history) {
+      try {
+        await deps.history.clear(chatId);
+      } catch (e) {
+        log.error("fallo al borrar memoria", e);
+      }
+    }
+    history = [];
+    return finish({ text: T("Conversación reiniciada. ¿Qué hacemos?", "Conversation reset. What's next?"), menu }, false);
+  }
+
+  // Ni las etiquetas fijas ni las del menú con contador deben pasar por el agente.
+  const menuLabels = [
+    ...KNOWLEDGE.es.menu, ...KNOWLEDGE.en.menu,
+    ...KNOWLEDGE.es.menuPersonal, ...KNOWLEDGE.en.menuPersonal,
+    ...menu,
+  ];
+  const isMenuLabel = menuLabels.some((l) => norm(l) === norm(text));
+
+  if (store && data && !isMenuLabel) {
     try {
-      const today = deps.today();
-      const data = await store.load(chatId);
-      if (updateId <= data.lastUpdate) return null; // reintento de Telegram: ya lo procesamos
-      const action = parseCommand(text) ?? (deps.agent ? await deps.agent(text, locale, today) : null);
-      if (action?.action === "unsupported") return { text: k.unsupported, menu };
+      const action = parseCommand(text) ?? (deps.agent ? await deps.agent(text, resolvedLocale, today, history, tone) : null);
+      if (action?.action === "unsupported") return finish({ text: k.unsupported, menu });
       if (action && action.action !== "faq") {
-        const { text: out, changed } = execute(action, data, locale, today);
-        if (changed) {
-          data.lastUpdate = updateId;
-          await store.save(chatId, data);
-        }
-        return { text: out, menu };
+        const actionLocale = action.action === "set_locale" ? action.locale : resolvedLocale;
+        const { text: out } = execute(action, data, actionLocale, today);
+        return finish({
+          text: out,
+          menu: action.action === "set_locale" ? buildMenu(KNOWLEDGE[action.locale], data, today) : menu,
+        });
       }
     } catch (e) {
       log.error("fallo en datos personales", e); // degradamos al modo público en vez de romper
     }
   }
 
-  return { text: await answerPublic(text, locale, deps.answerer, k.fallback), menu };
+  const out = await answerPublic(text, resolvedLocale, deps.answerer, k.fallback, history, tone);
+  return finish({ text: out, menu });
 }

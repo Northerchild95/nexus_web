@@ -41,7 +41,13 @@ Para chats autorizados (`TELEGRAM_ALLOWED_CHAT_IDS`) y con Upstash configurado:
 - Comandos fijos, sin IA: `gasto 18000 almuerzo`, `tarea pagar internet`, `hecho internet`, `habito ejercicio`, `mis tareas`, `mis gastos`.
 - Texto libre (requiere `GROQ_API_KEY`): "gasté 18 mil en almuerzo", "recuérdame..." (no soportado aún), "¿cuánto llevo en comida este mes?".
 - El LLM solo devuelve una acción JSON; `src/bot/domain/validate.ts` la valida antes de guardar. Los datos viven en Redis bajo `nexus:user:<chatId>`.
-- No incluye recordatorios (necesitan tareas programadas) ni conexión con la app móvil.
+- Perfil: el mismo registro guarda `profile` (nombre e idioma, `src/bot/domain/types.ts`). El nombre se toma de Telegram la primera vez y se cambia con `llámame X` / `nombre X`; el idioma con `idioma inglés` o `/language es`. Solo se guarda para chats autorizados.
+- Las confirmaciones incluyen contexto real del usuario (gastos del mes, tareas pendientes, veces que registró un hábito) y el menú muestra contadores. No gastan IA ni añaden latencia.
+- Memoria conversacional: en chats autorizados se guardan los últimos 8 mensajes en `nexus:chat:<chatId>` con TTL de 24 h (`src/config/bot.ts`). Se escribe aunque la acción no cambie datos y `/nuevo` la borra. El agente y la FAQ con IA reciben ese historial, por lo que entiende correcciones como «no, eran 20 mil».
+- Correcciones y tono: `/deshacer` revierte la última acción (pila inversa acotada en `UserData.undo`). `tono cercano|directo|motivador` cambia el estilo de las respuestas de IA (`src/bot/domain/tones.ts`).
+- Presupuesto: las respuestas de IA de Telegram comparten 300 consultas al día (`bot:ai:` en Upstash); al agotarse cae a la FAQ. La web tiene su propio cupo.
+- Resúmenes proactivos: en un chat autorizado, `resumen diario` o `resumen semanal` los activa y `resumen off` los desactiva. La zona se ajusta con `zona America/Bogota` (cualquier zona IANA). `vercel.json` llama a `/api/cron/digest` a las 13:00 UTC (08:00 Colombia); la ruta exige `Authorization: Bearer $CRON_SECRET`. El texto es determinista (sin IA), usa el idioma del perfil, destaca las tareas que vencen hoy y se salta perfiles sin datos. Una marca `SET ... NX EX 3600` evita duplicados si el cron se ejecuta dos veces; si Telegram falla, se libera para reintentar. El plan Hobby de Vercel permite 1 cron al día. Para probarlo: `curl -H "Authorization: Bearer $CRON_SECRET" https://TU-DOMINIO/api/cron/digest`.
+- Todavía no hay recordatorios puntuales (necesitan tareas programadas) ni conexión con la app móvil.
 
 ## Arquitectura y pruebas
 Capas del bot (`src/bot/`), con dependencias que apuntan hacia adentro:

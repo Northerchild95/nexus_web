@@ -10,7 +10,7 @@ const log = createLogger("webhook");
 
 type Update = {
   update_id?: number;
-  message?: { text?: string; chat?: { id: number }; from?: { language_code?: string } };
+  message?: { text?: string; chat?: { id: number }; from?: { language_code?: string; first_name?: string } };
 };
 
 /** Capa delgada: valida el secreto, extrae datos y delega en el caso de uso `buildReply`. */
@@ -28,7 +28,10 @@ export async function POST(req: Request) {
 
   try {
     const locale = pickLocale(text, update.message?.from?.language_code);
-    const reply = await buildReply({ text, chatId, updateId: update.update_id ?? 0, locale }, createDeps());
+    const reply = await buildReply(
+      { text, chatId, updateId: update.update_id ?? 0, locale, firstName: update.message?.from?.first_name },
+      createDeps(),
+    );
     if (reply) await createSender()(chatId, reply.text, reply.menu);
   } catch (e) {
     log.error("error procesando el mensaje", e);

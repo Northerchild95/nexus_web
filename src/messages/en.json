@@ -298,7 +298,7 @@
     },
     "bot": {
       "title": "Assistant (Telegram and web chat)",
-      "text": "On Telegram it answers with predefined texts and, if it can't find an answer, queries a free AI model (Groq). In the web chat, your latest messages are sent to Groq to generate the reply. We don't store those conversations. The chat limits messages per visitor (by IP, only for a few minutes) to prevent abuse."
+      "text": "On Telegram it answers with predefined texts and, if it can't find an answer, queries a free AI model (Groq). If your chat is authorized, we store your expenses, tasks and habits in Upstash, along with your name (from Telegram or the one you give us with \"call me X\"), your language and your preferred tone. We also remember the latest messages for 24 hours to understand corrections; you can delete them anytime with /new. If you enable summaries, we store that preference and your time zone to send a scheduled message; you can turn them off with \"digest off\". In the web chat, your latest messages are sent to Groq to generate the reply. We don't store those conversations. The chat limits messages per visitor (by IP, only for a few minutes) to prevent abuse."
     },
     "app": {
       "title": "The app",

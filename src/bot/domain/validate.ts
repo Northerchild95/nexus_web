@@ -1,4 +1,4 @@
-import { CATEGORIES, type Action, type Category, type Period } from "./types";
+import { CATEGORIES, DIGEST_FREQUENCIES, TONES, type Action, type Category, type DigestFrequency, type Period, type Tone } from "./types";
 
 const str = (v: unknown, max = 120) =>
   typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
@@ -7,6 +7,16 @@ const date = (v: unknown) =>
 const category = (v: unknown): Category =>
   CATEGORIES.includes(v as Category) ? (v as Category) : "other";
 const period = (v: unknown): Period => (v === "today" || v === "week" ? v : "month");
+/** Zona IANA: la valida Intl, así no se guarda un texto inventado por el LLM. */
+const timezone = (v: unknown): string | undefined => {
+  if (typeof v !== "string" || !v.trim() || v.length > 64) return undefined;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: v }).resolvedOptions();
+    return v.trim();
+  } catch {
+    return undefined;
+  }
+};
 
 export function validateAction(raw: unknown): Action | null {
   if (!raw || typeof raw !== "object") return null;
@@ -37,6 +47,24 @@ export function validateAction(raw: unknown): Action | null {
       return { action: "query_expenses", period: period(o.period), category: o.category ? category(o.category) : undefined };
     case "query_habits":
       return { action: "query_habits", period: period(o.period), habit: str(o.habit, 60) ?? undefined };
+    case "set_name": {
+      const name = str(o.name, 40)?.replace(/\s+/g, " ").trim();
+      return name ? { action: "set_name", name } : null;
+    }
+    case "set_locale":
+      return o.locale === "es" || o.locale === "en" ? { action: "set_locale", locale: o.locale } : null;
+    case "set_tone":
+      return TONES.includes(o.tone as Tone) ? { action: "set_tone", tone: o.tone as Tone } : null;
+    case "set_digest":
+      return DIGEST_FREQUENCIES.includes(o.frequency as DigestFrequency)
+        ? { action: "set_digest", frequency: o.frequency as DigestFrequency }
+        : null;
+    case "set_timezone": {
+      const tz = timezone(o.timezone);
+      return tz ? { action: "set_timezone", timezone: tz } : null;
+    }
+    case "undo":
+      return { action: "undo" };
     case "faq":
       return { action: "faq" };
     case "unsupported":

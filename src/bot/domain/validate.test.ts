@@ -17,3 +17,20 @@ test("descarta fechas mal formadas y usa defaults", () => {
   assert.deepEqual(a, { action: "add_task", title: "x", due: undefined, priority: "medium" });
   assert.deepEqual(validateAction({ action: "query_expenses", period: "año" }), { action: "query_expenses", period: "month", category: undefined });
 });
+test("valida nombre e idioma", () => {
+  assert.deepEqual(validateAction({ action: "set_name", name: "  Camila   Pérez  " }), { action: "set_name", name: "Camila Pérez" });
+  assert.deepEqual(validateAction({ action: "set_locale", locale: "en" }), { action: "set_locale", locale: "en" });
+  assert.equal(validateAction({ action: "set_locale", locale: "fr" }), null);
+  assert.equal(validateAction({ action: "set_name", name: "   " }), null);
+});
+test("valida tono y deshacer", () => {
+  assert.deepEqual(validateAction({ action: "set_tone", tone: "motivador" }), { action: "set_tone", tone: "motivador" });
+  assert.equal(validateAction({ action: "set_tone", tone: "gruñón" }), null);
+  assert.deepEqual(validateAction({ action: "undo" }), { action: "undo" });
+});
+test("valida resumen y zona horaria", () => {
+  assert.deepEqual(validateAction({ action: "set_digest", frequency: "daily" }), { action: "set_digest", frequency: "daily" });
+  assert.equal(validateAction({ action: "set_digest", frequency: "hourly" }), null);
+  assert.deepEqual(validateAction({ action: "set_timezone", timezone: "America/Bogota" }), { action: "set_timezone", timezone: "America/Bogota" });
+  assert.equal(validateAction({ action: "set_timezone", timezone: "Marte/Ciudad" }), null);
+});

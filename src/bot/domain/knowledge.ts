@@ -1,7 +1,7 @@
 // Fuente de verdad del bot. Solo afirma lo que es cierto hoy; edítalo cuando cambie el producto.
 export type BotLocale = "es" | "en";
 type Faq = { keywords: string[]; answer: string };
-type Knowledge = {
+export type Knowledge = {
   welcome: string;
   welcomePersonal: string;
   unsupported: string;
@@ -22,9 +22,9 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
     menu: ["Qué es", "Funciones", "Foco", "Tareas", "Hábitos", "Finanzas", "Precio", "Lanzamiento"],
     menuPersonal: ["Mis tareas", "Mis gastos", "Qué es", "Funciones", "Precio", "Lanzamiento"],
     welcomePersonal:
-      "¡Hola! Además de responder dudas, guardo tus gastos, tareas y hábitos. Prueba: «gasté 18 mil en almuerzo», «tarea pagar internet el viernes», «hice ejercicio hoy», «¿cuánto llevo en comida este mes?» o «mis tareas».",
+      "¡Hola! Además de responder dudas, guardo tus gastos, tareas y hábitos, y recuerdo lo que hablamos durante 24 h. Prueba: «gasté 18 mil en almuerzo», «tarea pagar internet el viernes», «¿cuánto llevo en comida este mes?». Si te equivocas, dime «deshacer»; cambia mi forma de hablar con «tono directo», activa un resumen con «resumen diario» y empieza de cero con /nuevo.",
     unsupported:
-      "Eso todavía no lo puedo hacer (por ejemplo recordatorios o borrar datos). Sí puedo registrar gastos, tareas y hábitos, y consultarlos.",
+      "Eso todavía no lo puedo hacer (por ejemplo recordatorios o borrar datos antiguos). Sí puedo registrar gastos, tareas y hábitos, consultarlos y deshacer lo último.",
     faqs: [
       { keywords: ["que es", "nexus", "de que trata", "para que sirve"],
         answer: "Nexus Life es una app móvil que reúne en un solo lugar tu foco diario, tus tareas, tus hábitos y tus gastos, para que diseñes tus días con claridad." },
@@ -42,6 +42,8 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
         answer: "Todavía no hay información de precios; la app sigue en desarrollo." },
       { keywords: ["cuando", "lanzamiento", "disponible", "descargar", "ios", "android", "tienda", "salir"],
         answer: "Nexus Life sigue en desarrollo y aún no hay fecha de lanzamiento ni enlaces de descarga." },
+      { keywords: ["resumen", "recordatorio", "aviso", "diario", "semanal"],
+        answer: "En un chat autorizado escribe «resumen diario» o «resumen semanal» y te enviaré tus tareas, gastos y hábitos. Con «resumen off» lo desactivas. Ajusta la zona horaria con «zona America/Bogota»." },
     ],
   },
   en: {
@@ -53,9 +55,9 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
     menu: ["What is it", "Features", "Focus", "Tasks", "Habits", "Finance", "Price", "Release"],
     menuPersonal: ["My tasks", "My expenses", "What is it", "Features", "Price", "Release"],
     welcomePersonal:
-      "Hi! Besides answering questions, I save your expenses, tasks and habits. Try: \"spent 18k on lunch\", \"task pay internet on Friday\", \"I exercised today\", \"how much have I spent on food this month?\" or \"my tasks\".",
+      "Hi! Besides answering questions, I save your expenses, tasks and habits, and remember our chat for 24 h. Try: \"spent 18k on lunch\", \"task pay internet on Friday\", \"how much have I spent on food this month?\". If you make a mistake, say \"undo\"; change how I talk with \"tone direct\", get a summary with \"digest daily\" and start over with /new.",
     unsupported:
-      "I can't do that yet (for example reminders or deleting data). I can log expenses, tasks and habits, and look them up.",
+      "I can't do that yet (for example one-off reminders or deleting old data). I can log expenses, tasks and habits, look them up, undo the last action and send you a daily or weekly summary.",
     faqs: [
       { keywords: ["what is", "nexus", "about", "what's it for"],
         answer: "Nexus Life is a mobile app that brings your daily focus, tasks, habits and spending into one place, so you can design your days with clarity." },
@@ -73,6 +75,8 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
         answer: "There's no pricing information yet; the app is still in development." },
       { keywords: ["when", "release", "available", "download", "ios", "android", "store", "launch"],
         answer: "Nexus Life is still in development, with no release date or download links yet." },
+      { keywords: ["digest", "summary", "reminder", "recap", "daily", "weekly"],
+        answer: "In an authorized chat, say \"digest daily\" or \"digest weekly\" and I'll send you your tasks, spending and habits. Say \"digest off\" to stop. Set your time zone with \"timezone America/Bogota\"." },
     ],
   },
 };

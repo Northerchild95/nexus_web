@@ -49,3 +49,85 @@ test("clasificación de categorías", () => {
   assert.equal(guessCategory("farmacia"), "health");
   assert.equal(guessCategory("regalo"), "other");
 });
+test("perfil: nombre e idioma se guardan", () => {
+  const d = fresh();
+  assert.equal(execute({ action: "set_name", name: "Camila" }, d, "es", today).changed, true);
+  assert.equal(execute({ action: "set_locale", locale: "en" }, d, "es", today).changed, true);
+  assert.deepEqual(d.profile, { name: "Camila", locale: "en" });
+});
+test("la confirmación de gasto usa los datos del mes", () => {
+  const d = fresh();
+  d.expenses = [
+    { id: "a", amount: 10000, category: "food", note: "", date: today },
+    { id: "b", amount: 5000, category: "transport", note: "", date: "2026-11-02" },
+  ];
+  const r = execute({ action: "add_expense", amount: 20000, category: "food", note: "almuerzo" }, d, "es", today);
+  assert.match(r.text, /3 gastos este mes/);
+  assert.match(r.text, /35\.000/);
+  assert.match(r.text, /la mayor parte en comida/);
+});
+test("el primer gasto no añade la frase extra", () => {
+  const d = fresh();
+  assert.doesNotMatch(execute({ action: "add_expense", amount: 9000, category: "food", note: "" }, d, "es", today).text, /Ya llevas/);
+});
+test("tareas y hábitos confirman con contexto", () => {
+  const d = fresh();
+  execute({ action: "add_task", title: "a", priority: "medium" }, d, "es", today);
+  const r = execute({ action: "add_task", title: "b", priority: "medium" }, d, "es", today);
+  assert.match(r.text, /2 tareas pendientes/);
+  assert.match(execute({ action: "complete_task", match: "a" }, d, "es", today).text, /Te queda 1 pendiente/);
+  execute({ action: "add_habit", habit: "ejercicio" }, d, "es", today);
+  assert.match(execute({ action: "add_habit", habit: "ejercicio" }, d, "es", today).text, /2 veces en los últimos 7 días/);
+});
+test("deshacer revierte el último gasto, tarea y hábito", () => {
+  const d = fresh();
+  execute({ action: "add_expense", amount: 1000, category: "food", note: "" }, d, "es", today);
+  assert.equal(d.undo?.length, 1);
+  assert.match(execute({ action: "undo" }, d, "es", today).text, /gasto eliminado/i);
+  assert.equal(d.expenses.length, 0);
+  assert.match(execute({ action: "undo" }, d, "es", today).text, /No hay nada que deshacer/);
+
+  execute({ action: "add_task", title: "x", priority: "medium" }, d, "es", today);
+  execute({ action: "undo" }, d, "es", today);
+  assert.equal(d.tasks.length, 0);
+  execute({ action: "add_habit", habit: "leer" }, d, "es", today);
+  execute({ action: "undo" }, d, "es", today);
+  assert.equal(d.habits.length, 0);
+});
+test("deshacer una tarea completada la vuelve a pendiente", () => {
+  const d = fresh();
+  execute({ action: "add_task", title: "pagar internet", priority: "medium" }, d, "es", today);
+  execute({ action: "complete_task", match: "internet" }, d, "es", today);
+  assert.equal(d.tasks[0].done, true);
+  execute({ action: "undo" }, d, "es", today);
+  assert.equal(d.tasks[0].done, false);
+});
+test("deshacer restaura nombre, idioma y tono", () => {
+  const d = fresh();
+  d.profile = { name: "Ana", locale: "es", tone: "directo" };
+  execute({ action: "set_name", name: "Camila" }, d, "es", today);
+  execute({ action: "set_locale", locale: "en" }, d, "es", today);
+  execute({ action: "set_tone", tone: "motivador" }, d, "es", today);
+  execute({ action: "undo" }, d, "es", today);
+  assert.equal(d.profile?.tone, "directo");
+  execute({ action: "undo" }, d, "es", today);
+  assert.equal(d.profile?.locale, "es");
+  execute({ action: "undo" }, d, "es", today);
+  assert.equal(d.profile?.name, "Ana");
+});
+test("el tono se guarda en el perfil", () => {
+  const d = fresh();
+  assert.match(execute({ action: "set_tone", tone: "cercano" }, d, "es", today).text, /cercano/);
+  assert.equal(d.profile?.tone, "cercano");
+});
+test("resumen y zona horaria se guardan y se deshacen", () => {
+  const d = fresh();
+  execute({ action: "set_digest", frequency: "daily" }, d, "es", today);
+  execute({ action: "set_timezone", timezone: "America/Bogota" }, d, "es", today);
+  assert.equal(d.profile?.digest, "daily");
+  assert.equal(d.profile?.timezone, "America/Bogota");
+  execute({ action: "undo" }, d, "es", today);
+  assert.equal(d.profile?.timezone, undefined);
+  execute({ action: "undo" }, d, "es", today);
+  assert.equal(d.profile?.digest, undefined);
+});

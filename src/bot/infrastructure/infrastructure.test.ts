@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createDeps } from "./composition";
+import { createDeps, createDigestDeps } from "./composition";
 import { createGroqAgent } from "./groqAgent";
 import { createGroqConverser } from "./groqConverser";
 import { buildKeyboard, createTelegramSender } from "./telegramApi";
@@ -55,8 +55,20 @@ test("Telegram: teclado en filas de dos y envío", async () => {
 });
 test("composición: lee el entorno y deja piezas en null si faltan", () => {
   const empty = createDeps({});
-  assert.equal(empty.store, null); assert.equal(empty.agent, null); assert.equal(empty.isAllowed(1), false);
+  assert.equal(empty.store, null); assert.equal(empty.history, null); assert.equal(empty.agent, null); assert.equal(empty.isAllowed(1), false);
   const full = createDeps({ UPSTASH_REDIS_REST_URL: "u", UPSTASH_REDIS_REST_TOKEN: "t", GROQ_API_KEY: "g", TELEGRAM_ALLOWED_CHAT_IDS: " 1, 2 " });
-  assert.ok(full.store && full.agent && full.answerer);
+  assert.ok(full.store && full.history && full.agent && full.answerer);
   assert.equal(full.isAllowed(2), true); assert.equal(full.isAllowed(3), false);
+});
+test("composición del cron: null sin secretos y completo con ellos", () => {
+  assert.equal(createDigestDeps({}), null);
+  assert.ok(createDigestDeps({ UPSTASH_REDIS_REST_URL: "u", UPSTASH_REDIS_REST_TOKEN: "t", TELEGRAM_BOT_TOKEN: "T" }));
+});
+test("agente Groq: envía el historial y el tono al prompt", async () => {
+  let body: { messages: { role: string; content: string }[] } = { messages: [] };
+  const fetchImpl = (async (_u: unknown, init: RequestInit) => { body = JSON.parse(init.body as string); return groqReply('{"action":"faq"}'); }) as typeof fetch;
+  const agent = createGroqAgent({ apiKey: "k", model: "m", fetchImpl });
+  await agent("y eso?", "es", "2026-11-07", [{ role: "assistant", content: "Gasto guardado." }], "directo");
+  assert.deepEqual(body.messages.map((m) => m.role), ["system", "assistant", "user"]);
+  assert.match(body.messages[0].content, /Tono:.*directa/);
 });

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { ChatTurn } from "../../config/chat";
 import type { Action, UserData } from "../domain/types";
 import type { Deps } from "./ports";
 import { buildReply } from "./reply";
@@ -16,8 +17,23 @@ function fakeStore(opts: { failLoad?: boolean } = {}) {
     },
   };
 }
-const deps = (over: Partial<Deps> = {}): Deps => ({ store: null, agent: null, answerer: null, isAllowed: () => false, today: () => "2026-11-07", ...over });
-const msg = (text: string, updateId = 1) => ({ text, chatId: 7, updateId, locale: "es" as const });
+function fakeHistory(initial: ChatTurn[] = []) {
+  let turns = structuredClone(initial);
+  const state = { saves: 0, clears: 0 };
+  return {
+    state,
+    get turns() { return turns; },
+    set turns(value: ChatTurn[]) { turns = structuredClone(value); },
+    history: {
+      load: async () => structuredClone(turns),
+      save: async (_: number, t: ChatTurn[]) => { turns = structuredClone(t); state.saves++; },
+      clear: async () => { turns = []; state.clears++; },
+    },
+  };
+}
+
+const deps = (over: Partial<Deps> = {}): Deps => ({ store: null, history: null, agent: null, answerer: null, isAllowed: () => false, today: () => "2026-11-07", ...over });
+const msg = (text: string, updateId = 1, firstName?: string) => ({ text, chatId: 7, updateId, locale: "es" as const, firstName });
 
 test("público: responde con la FAQ", async () => {
   const r = await buildReply(msg("¿cuánto cuesta?"), deps());
@@ -80,4 +96,78 @@ test("si el almacén falla, degrada al modo público sin lanzar", async () => {
   const f = fakeStore({ failLoad: true });
   const r = await buildReply(msg("¿qué es Nexus Life?"), deps({ store: f.store, isAllowed: () => true }));
   assert.match(r!.text, /app móvil/);
+});
+test("guarda el nombre de Telegram y lo usa al saludar", async () => {
+  const f = fakeStore();
+  const d = deps({ store: f.store, isAllowed: () => true });
+  await buildReply(msg("hola", 1, "Camila"), d);
+  assert.equal(f.data.profile?.name, "Camila");
+  assert.match((await buildReply(msg("/start", 2), d))!.text, /¡Hola, Camila!/);
+});
+test("el idioma guardado gana al que se detecta en cada mensaje", async () => {
+  const f = fakeStore();
+  const d = deps({ store: f.store, isAllowed: () => true });
+  await buildReply(msg("idioma inglés", 1), d);
+  assert.equal(f.data.profile?.locale, "en");
+  assert.match((await buildReply(msg("hola", 2), d))!.text, /I don't have that information/);
+});
+test("el menú autorizado lleva contadores", async () => {
+  const f = fakeStore();
+  f.data.tasks = [{ id: "a", title: "x", priority: "medium", done: false }];
+  const r = await buildReply(msg("/start"), deps({ store: f.store, isAllowed: () => true }));
+  assert.ok(r!.menu.some((l) => /\(1\)/.test(l)));
+});
+test("la memoria se guarda aunque no cambien los datos", async () => {
+  const f = fakeStore();
+  const h = fakeHistory();
+  await buildReply(msg("¿qué es Nexus Life?"), deps({ store: f.store, history: h.history, isAllowed: () => true }));
+  assert.equal(f.data.expenses.length, 0);
+  assert.deepEqual(h.turns.map((t) => t.role), ["user", "assistant"]);
+});
+test("el agente recibe la memoria y el tono guardado", async () => {
+  const f = fakeStore();
+  f.data.profile = { tone: "directo" };
+  const h = fakeHistory([{ role: "user", content: "a" }, { role: "assistant", content: "b" }]);
+  let seen: { history?: ChatTurn[]; tone?: string } = {};
+  const agent = async (_t: string, _l: string, _d: string, history?: ChatTurn[], tone?: string) => {
+    seen = { history, tone };
+    return null;
+  };
+  await buildReply(msg("hola"), deps({ store: f.store, history: h.history, agent, isAllowed: () => true }));
+  assert.equal(seen.tone, "directo");
+  assert.equal(seen.history?.length, 2);
+});
+test("/nuevo borra la memoria y no la vuelve a llenar", async () => {
+  const f = fakeStore();
+  const h = fakeHistory([{ role: "user", content: "a" }, { role: "assistant", content: "b" }]);
+  await buildReply(msg("/nuevo"), deps({ store: f.store, history: h.history, isAllowed: () => true }));
+  assert.equal(h.state.clears, 1);
+  assert.equal(h.turns.length, 0);
+  assert.equal(h.state.saves, 0);
+});
+test("/deshacer revierte el último cambio", async () => {
+  const f = fakeStore();
+  const d = deps({ store: f.store, isAllowed: () => true });
+  await buildReply(msg("gasto 18000 almuerzo", 1), d);
+  assert.equal(f.data.expenses.length, 1);
+  const r = await buildReply(msg("deshacer", 2), d);
+  assert.match(r!.text, /Último gasto eliminado/);
+  assert.equal(f.data.expenses.length, 0);
+});
+test("el tono guardado llega a la respuesta de IA", async () => {
+  const f = fakeStore();
+  let seenTone: string | undefined;
+  const answerer = async (_q: string, _l: string, _h: ChatTurn[] | undefined, tone?: string) => { seenTone = tone; return "Hola"; };
+  await buildReply(msg("tono motivador", 1), deps({ store: f.store, isAllowed: () => true }));
+  await buildReply(msg("hola", 2), deps({ store: f.store, answerer, isAllowed: () => true }));
+  assert.equal(f.data.profile?.tone, "motivador");
+  assert.equal(seenTone, "motivador");
+});
+test("/resumen diario y /zona actualizan el perfil", async () => {
+  const f = fakeStore();
+  const d = deps({ store: f.store, isAllowed: () => true });
+  await buildReply(msg("resumen diario", 1), d);
+  await buildReply(msg("zona America/Bogota", 2), d);
+  assert.equal(f.data.profile?.digest, "daily");
+  assert.equal(f.data.profile?.timezone, "America/Bogota");
 });

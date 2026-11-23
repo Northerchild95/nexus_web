@@ -23,3 +23,25 @@ test("tareas, hábitos y consultas", () => {
 test("texto normal no es comando", () => {
   assert.equal(parseCommand("hola, ¿qué es Nexus?"), null);
 });
+test("nombre e idioma", () => {
+  assert.deepEqual(parseCommand("llámame Camila"), { action: "set_name", name: "Camila" });
+  assert.deepEqual(parseCommand("/nombre Ana"), { action: "set_name", name: "Ana" });
+  assert.deepEqual(parseCommand("idioma inglés"), { action: "set_locale", locale: "en" });
+  assert.deepEqual(parseCommand("/language es"), { action: "set_locale", locale: "es" });
+});
+test("los botones con contador siguen siendo comandos", () => {
+  assert.deepEqual(parseCommand("Mis tareas (3)"), { action: "list_tasks" });
+  assert.deepEqual(parseCommand("Mis gastos (12)"), { action: "query_expenses", period: "month" });
+});
+test("deshacer y tono", () => {
+  assert.deepEqual(parseCommand("deshacer"), { action: "undo" });
+  assert.deepEqual(parseCommand("/undo"), { action: "undo" });
+  assert.deepEqual(parseCommand("tono directo"), { action: "set_tone", tone: "directo" });
+  assert.deepEqual(parseCommand("/tono warm"), { action: "set_tone", tone: "cercano" });
+});
+test("resumen y zona horaria", () => {
+  assert.deepEqual(parseCommand("resumen diario"), { action: "set_digest", frequency: "daily" });
+  assert.deepEqual(parseCommand("/resumen semanal"), { action: "set_digest", frequency: "weekly" });
+  assert.deepEqual(parseCommand("resumen off"), { action: "set_digest", frequency: "off" });
+  assert.deepEqual(parseCommand("zona America/Bogota"), { action: "set_timezone", timezone: "America/Bogota" });
+});
