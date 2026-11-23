@@ -33,7 +33,7 @@ function fakeHistory(initial: ChatTurn[] = []) {
 }
 
 const deps = (over: Partial<Deps> = {}): Deps => ({ store: null, history: null, agent: null, answerer: null, isAllowed: () => false, today: () => "2026-11-07", ...over });
-const msg = (text: string, updateId = 1, firstName?: string) => ({ text, chatId: 7, updateId, locale: "es" as const, firstName });
+const msg = (text: string, updateId = 1, firstName?: string, locale: "es" | "en" = "es") => ({ text, chatId: 7, updateId, locale, firstName });
 
 test("público: responde con la FAQ", async () => {
   const r = await buildReply(msg("¿cuánto cuesta?"), deps());
@@ -162,6 +162,27 @@ test("el tono guardado llega a la respuesta de IA", async () => {
   await buildReply(msg("hola", 2), deps({ store: f.store, answerer, isAllowed: () => true }));
   assert.equal(f.data.profile?.tone, "motivador");
   assert.equal(seenTone, "motivador");
+});
+test("«habla en español» queda guardado aunque el siguiente mensaje parezca inglés", async () => {
+  const f = fakeStore();
+  const d = deps({ store: f.store, isAllowed: () => true });
+  await buildReply(msg("habla en español", 1), d);
+  assert.equal(f.data.profile?.locale, "es");
+  const r = await buildReply(msg("what is Nexus Life?", 2, undefined, "en"), d);
+  assert.match(r!.text, /Nexus Life es una app móvil/);
+});
+test("el tono cercano se nota en las respuestas fijas, sin Groq", async () => {
+  const f = fakeStore();
+  const d = deps({ store: f.store, isAllowed: () => true });
+  await buildReply(msg("habla más cercano", 1), d);
+  const r = await buildReply(msg("¿cuánto cuesta?", 2), d);
+  assert.match(r!.text, /¿Te ayudo con algo más\?/);
+});
+test("pregunta por el nombre se responde desde el perfil", async () => {
+  const f = fakeStore();
+  f.data.profile = { name: "Jhonatan", locale: "es" };
+  const r = await buildReply(msg("¿recuerdas mi nombre?"), deps({ store: f.store, isAllowed: () => true }));
+  assert.match(r!.text, /Te llamas Jhonatan/);
 });
 test("/resumen diario y /zona actualizan el perfil", async () => {
   const f = fakeStore();

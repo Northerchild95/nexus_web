@@ -65,6 +65,8 @@ export function validateAction(raw: unknown): Action | null {
     }
     case "undo":
       return { action: "undo" };
+    case "my_profile":
+      return { action: "my_profile" };
     case "faq":
       return { action: "faq" };
     case "unsupported":

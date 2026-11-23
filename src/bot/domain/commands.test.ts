@@ -45,3 +45,13 @@ test("resumen y zona horaria", () => {
   assert.deepEqual(parseCommand("resumen off"), { action: "set_digest", frequency: "off" });
   assert.deepEqual(parseCommand("zona America/Bogota"), { action: "set_timezone", timezone: "America/Bogota" });
 });
+test("lenguaje natural para idioma, tono y perfil", () => {
+  assert.deepEqual(parseCommand("habla en español"), { action: "set_locale", locale: "es" });
+  assert.deepEqual(parseCommand("por favor speak English"), { action: "set_locale", locale: "en" });
+  assert.deepEqual(parseCommand("cambia a inglés"), { action: "set_locale", locale: "en" });
+  assert.deepEqual(parseCommand("habla más cercano"), { action: "set_tone", tone: "cercano" });
+  assert.deepEqual(parseCommand("sé más directo"), { action: "set_tone", tone: "directo" });
+  assert.deepEqual(parseCommand("be more direct"), { action: "set_tone", tone: "directo" });
+  assert.deepEqual(parseCommand("¿recuerdas mi nombre?"), { action: "my_profile" });
+  assert.deepEqual(parseCommand("do you remember my name?"), { action: "my_profile" });
+});

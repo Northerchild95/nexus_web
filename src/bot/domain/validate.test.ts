@@ -28,6 +28,9 @@ test("valida tono y deshacer", () => {
   assert.equal(validateAction({ action: "set_tone", tone: "gruñón" }), null);
   assert.deepEqual(validateAction({ action: "undo" }), { action: "undo" });
 });
+test("valida la pregunta sobre el perfil", () => {
+  assert.deepEqual(validateAction({ action: "my_profile" }), { action: "my_profile" });
+});
 test("valida resumen y zona horaria", () => {
   assert.deepEqual(validateAction({ action: "set_digest", frequency: "daily" }), { action: "set_digest", frequency: "daily" });
   assert.equal(validateAction({ action: "set_digest", frequency: "hourly" }), null);

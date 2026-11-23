@@ -6,6 +6,7 @@ import { parseCommand } from "../domain/commands";
 import { norm } from "../domain/faq";
 import { KNOWLEDGE, type BotLocale } from "../domain/knowledge";
 import { buildMenu } from "../domain/menu";
+import { applyTone } from "../domain/tones";
 import type { UserData } from "../domain/types";
 import type { Deps } from "./ports";
 import { answerPublic } from "./publicReply";
@@ -62,7 +63,8 @@ export async function buildReply({ text, chatId, updateId, locale, firstName }: 
 
   if (store && data && updateId <= data.lastUpdate) return null; // reintento de Telegram: ya lo procesamos
 
-  const finish = async (reply: Reply, rememberTurn = true): Promise<Reply> => {
+  const finish = async (reply: Reply, rememberTurn = true, toneAware = true): Promise<Reply> => {
+    const out: Reply = { ...reply, text: toneAware ? applyTone(reply.text, tone, resolvedLocale) : reply.text };
     if (store && data) {
       data.lastUpdate = updateId;
       try {
@@ -71,7 +73,7 @@ export async function buildReply({ text, chatId, updateId, locale, firstName }: 
         log.error("fallo al guardar datos personales", e);
       }
       if (deps.history && rememberTurn) {
-        const turns = [...history, { role: "user" as const, content: text }, { role: "assistant" as const, content: reply.text }];
+        const turns = [...history, { role: "user" as const, content: text }, { role: "assistant" as const, content: out.text }];
         try {
           await deps.history.save(chatId, turns.slice(-BOT_HISTORY_LIMIT));
         } catch (e) {
@@ -79,7 +81,7 @@ export async function buildReply({ text, chatId, updateId, locale, firstName }: 
         }
       }
     }
-    return reply;
+    return out;
   };
 
   if (/^\/id\b/i.test(text)) {
@@ -94,7 +96,7 @@ export async function buildReply({ text, chatId, updateId, locale, firstName }: 
         `idioma guardado: ${data?.profile?.locale ?? "—"}`,
         `tono: ${data?.profile?.tone ?? "—"}`,
       ].join("\n"),
-    });
+    }, true, false);
   }
 
   if (/^\/(start|help)\b/i.test(text)) {

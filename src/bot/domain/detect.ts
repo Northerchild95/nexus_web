@@ -5,7 +5,7 @@ const EN = new Set(["the", "what", "how", "when", "does", "can", "is", "are", "p
 
 const strip = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-/** Idioma por el texto del mensaje; si es ambiguo, usa el idioma de Telegram. */
+/** Idioma por el texto del mensaje; si es ambiguo, usa el idioma de la interfaz que lo llama. */
 export function pickLocale(text: string, languageCode?: string): BotLocale {
   const words = strip(text).match(/[a-z]+/g) ?? [];
   const es = words.filter((w) => ES.has(w)).length + (/[¿¡áéíóúñ]/i.test(text) ? 1 : 0);

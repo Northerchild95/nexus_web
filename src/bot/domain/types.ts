@@ -56,5 +56,6 @@ export type Action =
   | { action: "set_digest"; frequency: DigestFrequency }
   | { action: "set_timezone"; timezone: string }
   | { action: "undo" }
+  | { action: "my_profile" }
   | { action: "faq" }
   | { action: "unsupported" };

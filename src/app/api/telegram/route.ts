@@ -27,7 +27,9 @@ export async function POST(req: Request) {
   if (!text || !chatId) return NextResponse.json({ ok: true });
 
   try {
-    const locale = pickLocale(text, update.message?.from?.language_code);
+    // El bot no sigue el idioma de la cuenta de Telegram: español por defecto.
+    // Si el usuario pide otro idioma, se guarda en su perfil y gana en los próximos mensajes.
+    const locale = pickLocale(text);
     const reply = await buildReply(
       { text, chatId, updateId: update.update_id ?? 0, locale, firstName: update.message?.from?.first_name },
       createDeps(),

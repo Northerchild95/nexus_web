@@ -120,6 +120,16 @@ test("el tono se guarda en el perfil", () => {
   assert.match(execute({ action: "set_tone", tone: "cercano" }, d, "es", today).text, /cercano/);
   assert.equal(d.profile?.tone, "cercano");
 });
+test("el bot recuerda el nombre y el perfil al preguntarle", () => {
+  const d = fresh();
+  assert.match(execute({ action: "my_profile" }, d, "es", today).text, /Todavía no sé tu nombre/);
+  d.profile = { name: "Camila", locale: "es", tone: "cercano", digest: "daily" };
+  const r = execute({ action: "my_profile" }, d, "es", today);
+  assert.match(r.text, /Te llamas Camila/);
+  assert.match(r.text, /tono cercano/);
+  assert.match(r.text, /resumen diario/);
+  assert.equal(r.changed, false);
+});
 test("resumen y zona horaria se guardan y se deshacen", () => {
   const d = fresh();
   execute({ action: "set_digest", frequency: "daily" }, d, "es", today);

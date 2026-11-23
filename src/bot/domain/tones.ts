@@ -23,6 +23,19 @@ export const TONE_PROMPT: Record<Tone, { es: string; en: string }> = {
   },
 };
 
+/**
+ * El tono también se nota sin Groq: añade un cierre breve y coherente a las respuestas fijas.
+ * `directo` no añade nada: su distinción es justamente no tener adornos.
+ */
+export function applyTone(text: string, tone: Tone | undefined, locale: BotLocale): string {
+  if (!tone || tone === "directo") return text;
+  const suffix =
+    tone === "cercano"
+      ? locale === "es" ? "\n\n¿Te ayudo con algo más? 😊" : "\n\nAnything else I can help with? 😊"
+      : locale === "es" ? "\n\n¡Vas muy bien, sigue así! 💪" : "\n\nYou're doing great, keep it up! 💪";
+  return text.endsWith(suffix) ? text : text + suffix;
+}
+
 export const toneLine = (tone: Tone | undefined, locale: BotLocale): string => {
   if (!tone) return "";
   const t = TONE_PROMPT[tone];

@@ -12,7 +12,8 @@ function parseAmount(raw: string): number | null {
 
 /** Comandos exactos que no necesitan IA. Devuelve null si el texto no es un comando. */
 export function parseCommand(text: string): Action | null {
-  const t = text.trim();
+  // Quita signos de apertura españoles para que «¿recuerdas mi nombre?» sea un comando.
+  const t = text.trim().replace(/^[¿¡]+/, "").trim();
   let m: RegExpMatchArray | null;
 
   if ((m = t.match(/^\/?(?:gast[eé]|gasto|expense|spent)\s+(\S+)\s*(.*)$/i))) {
@@ -32,8 +33,15 @@ export function parseCommand(text: string): Action | null {
   if ((m = t.match(/^\/?(?:hecho|listo|done|completar|complete)\s+(.+)$/i))) return { action: "complete_task", match: m[1].trim() };
   if ((m = t.match(/^\/?(?:habito|hábito|habit)\s+(.+)$/i))) return { action: "add_habit", habit: m[1].trim() };
   if ((m = t.match(/^\/?(?:llamame|llámame|nombre|name)\s+(.+)$/i))) return { action: "set_name", name: m[1].trim() };
-  if ((m = t.match(/^\/?(?:idioma|language|lang)\s+(español|espanol|spanish|inglés|ingles|english|es|en)\b/i))) {
-    return { action: "set_locale", locale: /^(es|español|espanol|spanish)$/i.test(m[1]) ? "es" : "en" };
+  // Idioma: tanto el comando como «habla en español» / «please speak English».
+  const localeMatch =
+    t.match(/^\/?(?:por favor\s+|please\s+)?(?:idioma|language|lang|habla|hablar|escribe|escribir|responde|responder|cambia|cambiar|usa|usar|speak|talk|write|reply|switch\s+to)\s+(?:a\s+|en\s+|in\s+)?(español|espanol|spanish|inglés|ingles|english|es|en)\b/i)
+    ?? t.match(/^\/?(?:por favor\s+|please\s+)?(?:en\s+)(español|espanol|spanish|inglés|ingles|english)\b/i);
+  if (localeMatch) {
+    return { action: "set_locale", locale: /^(es|español|espanol|spanish)$/i.test(localeMatch[1]) ? "es" : "en" };
+  }
+  if (/^\/?(?:perfil|mi perfil|my profile|c[oó]mo me llamo|recuerdas mi nombre|do you remember my name|what.s my name|quien soy|who am i)\b/i.test(t)) {
+    return { action: "my_profile" };
   }
   if ((m = t.match(/^\/?(?:resumen|digest)\s+(diario|semanal|daily|weekly|off|no|nunca)\b/i))) {
     const frequency = /^(diario|daily)$/i.test(m[1]) ? "daily" : /^(semanal|weekly)$/i.test(m[1]) ? "weekly" : "off";
@@ -41,11 +49,12 @@ export function parseCommand(text: string): Action | null {
   }
   if ((m = t.match(/^\/?(?:zona|timezone|tz)\s+(.+)$/i))) return { action: "set_timezone", timezone: m[1].trim() };
   if (/^\/?(?:deshacer|deshaz|undo)\b/i.test(t)) return { action: "undo" };
-  if ((m = t.match(/^\/?tono\s+(cercano|directo|motivador|warm|direct|encouraging)\b/i))) {
+  // Tono: «tono directo», pero también «habla más cercano» o «be more direct».
+  if ((m = t.match(/^\/?(?:por favor\s+|please\s+)?(?:tono|ton|tone|habla|hablar|s[eé]|ser|be|talk|suena|sound|responde)\s+(?:m[aá]s|more|un poco|a bit|muy|very)?\s*(cercan[ao]|direct[ao]|motivador[a]?|warm|friendly|direct|encouraging|motivational)\b/i))) {
     const tones: Record<string, Tone> = {
-      cercano: "cercano", warm: "cercano",
-      directo: "directo", direct: "directo",
-      motivador: "motivador", encouraging: "motivador",
+      cercano: "cercano", cercana: "cercano", warm: "cercano", friendly: "cercano",
+      directo: "directo", directa: "directo", direct: "directo",
+      motivador: "motivador", motivadora: "motivador", encouraging: "motivador", motivational: "motivador",
     };
     return { action: "set_tone", tone: tones[m[1].toLowerCase()] };
   }

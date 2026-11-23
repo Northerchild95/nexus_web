@@ -138,6 +138,21 @@ export function execute(a: Action, d: UserData, loc: BotLocale, today: string): 
       d.profile = { ...d.profile, timezone: a.timezone };
       return { changed: true, text: T(`Zona horaria guardada: ${a.timezone}.`, `Time zone saved: ${a.timezone}.`) };
     }
+    case "my_profile": {
+      const p = d.profile;
+      if (!p?.name) {
+        return { changed: false, text: T("Todavía no sé tu nombre. Dime «llámame X» y lo recordaré.", "I don't know your name yet. Say \"call me X\" and I'll remember it.") };
+      }
+      const language = p.locale === "en" ? "English" : "español";
+      const tone = p.tone ? TONE_LABEL[p.tone][loc] : "";
+      const digest = p.digest && p.digest !== "off" ? DIGEST_LABEL[p.digest][loc] : "";
+      return {
+        changed: false,
+        text: loc === "es"
+          ? `¡Claro! Te llamas ${p.name}. Hablamos en ${language}${tone ? `, con tono ${tone}` : ""}${digest ? ` y resumen ${digest}` : ""}.`
+          : `Of course! Your name is ${p.name}. We chat in ${language}${tone ? ` with a ${tone} tone` : ""}${digest ? ` and a ${digest} digest` : ""}.`,
+      };
+    }
     case "undo": {
       const stack = d.undo ?? [];
       const last = stack[stack.length - 1];

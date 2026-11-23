@@ -27,7 +27,7 @@ test("detección de idioma por el texto", () => {
   assert.equal(pickLocale("¿Qué es Nexus Life?", "en"), "es");
   assert.equal(pickLocale("what is this app", "es"), "en");
   assert.equal(pickLocale("Habits", "es"), "en");
-  assert.equal(pickLocale("???", "en"), "en");
+  assert.equal(pickLocale("???", "en"), "en"); // el chat web respeta el idioma de la página
   assert.equal(pickLocale("???", undefined), "es");
 });
 test("fecha de Bogotá respeta la zona horaria", () => {
