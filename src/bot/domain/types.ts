@@ -57,5 +57,6 @@ export type Action =
   | { action: "set_timezone"; timezone: string }
   | { action: "undo" }
   | { action: "my_profile" }
+  | { action: "pricing" }
   | { action: "faq" }
   | { action: "unsupported" };

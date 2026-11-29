@@ -49,6 +49,10 @@ Para chats autorizados (`TELEGRAM_ALLOWED_CHAT_IDS`) y con Upstash configurado:
 - Resúmenes proactivos: en un chat autorizado, `resumen diario` o `resumen semanal` los activa y `resumen off` los desactiva. La zona se ajusta con `zona America/Bogota` (cualquier zona IANA). `vercel.json` llama a `/api/cron/digest` a las 13:00 UTC (08:00 Colombia); la ruta exige `Authorization: Bearer $CRON_SECRET`. El texto es determinista (sin IA), usa el idioma del perfil, destaca las tareas que vencen hoy y se salta perfiles sin datos. Una marca `SET ... NX EX 3600` evita duplicados si el cron se ejecuta dos veces; si Telegram falla, se libera para reintentar. El plan Hobby de Vercel permite 1 cron al día. Para probarlo: `curl -H "Authorization: Bearer $CRON_SECRET" https://TU-DOMINIO/api/cron/digest`.
 - Todavía no hay recordatorios puntuales (necesitan tareas programadas) ni conexión con la app móvil.
 
+## Precio (fuente única)
+
+Toda la información de precios vive en `src/config/pricing.ts`. Mientras los planes tengan `price: null`, el bot (`/precio`, «¿cuánto cuesta?» y el botón "Precio") y la FAQ de la landing muestran el texto pendiente de `PRICING.pending`. Para publicarlos: rellena `price`, `period`, `features` y `currency` en ese archivo y redespliega; no hay que tocar ni los mensajes ni el bot. `src/lib/pricing.ts` formatea la moneda y arma el texto compartido.
+
 ## Arquitectura y pruebas
 Capas del bot (`src/bot/`), con dependencias que apuntan hacia adentro:
 - `domain/`: reglas puras, sin red ni variables de entorno (tipos, comandos, validación, acciones, FAQ, idioma, fechas, base de conocimiento).

@@ -1,4 +1,6 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import type { PricingLocale } from "@/config/pricing";
+import { pricingSummary } from "@/lib/pricing";
 import FaqItem from "./FaqItem";
 import JsonLd from "@/components/ui/JsonLd";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -8,7 +10,9 @@ const IDS = ["what", "available", "price", "platforms", "bot", "languages"] as c
 
 export default function Faq() {
   const t = useTranslations("Faq");
-  const items = IDS.map((id) => ({ id, q: t(`${id}.q`), a: t(`${id}.a`) }));
+  const locale = useLocale() as PricingLocale;
+  // El precio se lee de la misma configuración que el bot: nunca dos versiones distintas.
+  const items = IDS.map((id) => ({ id, q: t(`${id}.q`), a: id === "price" ? pricingSummary(locale) : t(`${id}.a`) }));
   return (
     <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />

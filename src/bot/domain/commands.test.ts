@@ -39,6 +39,13 @@ test("deshacer y tono", () => {
   assert.deepEqual(parseCommand("tono directo"), { action: "set_tone", tone: "directo" });
   assert.deepEqual(parseCommand("/tono warm"), { action: "set_tone", tone: "cercano" });
 });
+test("precio y planes", () => {
+  assert.deepEqual(parseCommand("precio"), { action: "pricing" });
+  assert.deepEqual(parseCommand("/planes"), { action: "pricing" });
+  assert.deepEqual(parseCommand("¿cuánto cuesta?"), { action: "pricing" });
+  assert.deepEqual(parseCommand("how much does it cost?"), { action: "pricing" });
+  assert.equal(parseCommand("how much llevo en comida"), null); // no es precio
+});
 test("resumen y zona horaria", () => {
   assert.deepEqual(parseCommand("resumen diario"), { action: "set_digest", frequency: "daily" });
   assert.deepEqual(parseCommand("/resumen semanal"), { action: "set_digest", frequency: "weekly" });

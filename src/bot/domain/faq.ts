@@ -1,3 +1,4 @@
+import { pricingSummary } from "../../lib/pricing";
 import { KNOWLEDGE, type BotLocale } from "./knowledge";
 
 export const norm = (s: string) =>
@@ -12,7 +13,7 @@ export function faqScore(text: string, locale: BotLocale): { answer: string; sco
     const score = faq.keywords.filter((k) => q.includes(norm(k))).length;
     if (score > top) {
       top = score;
-      best = { answer: faq.answer, score };
+      best = { answer: faq.dynamic === "pricing" ? pricingSummary(locale) : faq.answer, score };
     }
   }
   return best;

@@ -120,6 +120,12 @@ test("el tono se guarda en el perfil", () => {
   assert.match(execute({ action: "set_tone", tone: "cercano" }, d, "es", today).text, /cercano/);
   assert.equal(d.profile?.tone, "cercano");
 });
+test("el precio sale de la configuración compartida", () => {
+  const d = fresh();
+  const r = execute({ action: "pricing" }, d, "es", today);
+  assert.match(r.text, /información de precios/);
+  assert.equal(r.changed, false);
+});
 test("el bot recuerda el nombre y el perfil al preguntarle", () => {
   const d = fresh();
   assert.match(execute({ action: "my_profile" }, d, "es", today).text, /Todavía no sé tu nombre/);

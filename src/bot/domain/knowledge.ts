@@ -1,6 +1,6 @@
 // Fuente de verdad del bot. Solo afirma lo que es cierto hoy; edítalo cuando cambie el producto.
 export type BotLocale = "es" | "en";
-type Faq = { keywords: string[]; answer: string };
+type Faq = { keywords: string[]; answer: string; dynamic?: "pricing" };
 export type Knowledge = {
   welcome: string;
   welcomePersonal: string;
@@ -38,7 +38,7 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
         answer: "Los hábitos pueden ser diarios, semanales o mensuales, y ves tu progreso y tu racha actual." },
       { keywords: ["gasto", "finanza", "dinero", "presupuesto"],
         answer: "En finanzas registras gastos rápido y los ves por categoría, con gráficas, para saber en qué se va tu dinero." },
-      { keywords: ["precio", "costo", "cuesta", "gratis", "pagar"],
+      { keywords: ["precio", "costo", "cuesta", "gratis", "pagar"], dynamic: "pricing",
         answer: "Todavía no hay información de precios; la app sigue en desarrollo." },
       { keywords: ["cuando", "lanzamiento", "disponible", "descargar", "ios", "android", "tienda", "salir"],
         answer: "Nexus Life sigue en desarrollo y aún no hay fecha de lanzamiento ni enlaces de descarga." },
@@ -73,7 +73,7 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
         answer: "Habits can be daily, weekly or monthly, and you see your progress and current streak." },
       { keywords: ["spending", "expense", "finance", "money", "budget"],
         answer: "In finance you log expenses quickly and see them by category, with charts, to know where your money goes." },
-      { keywords: ["price", "cost", "free", "pay", "pricing"],
+      { keywords: ["price", "cost", "free", "pay", "pricing"], dynamic: "pricing",
         answer: "There's no pricing information yet; the app is still in development." },
       { keywords: ["when", "release", "available", "download", "ios", "android", "store", "launch"],
         answer: "Nexus Life is still in development, with no release date or download links yet." },

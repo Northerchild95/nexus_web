@@ -16,6 +16,12 @@ export function parseCommand(text: string): Action | null {
   const t = text.trim().replace(/^[¿¡]+/, "").trim();
   let m: RegExpMatchArray | null;
 
+  // Precio: comando explícito o las preguntas típicas. No incluye «how much» suelto
+  // porque eso puede ser una consulta de gastos.
+  if (/^\/?(?:precio|precios|planes|price|pricing|cu[aá]nto cuesta|how much does it cost)\b/i.test(t)) {
+    return { action: "pricing" };
+  }
+
   if ((m = t.match(/^\/?(?:gast[eé]|gasto|expense|spent)\s+(\S+)\s*(.*)$/i))) {
     let rest = m[2];
     let raw = m[1];

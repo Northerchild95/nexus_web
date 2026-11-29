@@ -1,3 +1,4 @@
+import { pricingSummary } from "../../lib/pricing";
 import { norm } from "./faq";
 import type { BotLocale } from "./knowledge";
 import { inPeriod, monthExpenses, pendingTasks } from "./stats";
@@ -138,6 +139,8 @@ export function execute(a: Action, d: UserData, loc: BotLocale, today: string): 
       d.profile = { ...d.profile, timezone: a.timezone };
       return { changed: true, text: T(`Zona horaria guardada: ${a.timezone}.`, `Time zone saved: ${a.timezone}.`) };
     }
+    case "pricing":
+      return { changed: false, text: pricingSummary(loc) };
     case "my_profile": {
       const p = d.profile;
       if (!p?.name) {
