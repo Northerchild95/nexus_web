@@ -44,6 +44,8 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
         answer: "Nexus Life sigue en desarrollo y aún no hay fecha de lanzamiento ni enlaces de descarga." },
       { keywords: ["resumen", "recordatorio", "aviso", "diario", "semanal"],
         answer: "En un chat autorizado escribe «resumen diario» o «resumen semanal» y te enviaré tus tareas, gastos y hábitos. Con «resumen off» lo desactivas. Ajusta la zona horaria con «zona America/Bogota»." },
+      { keywords: ["recuerdas", "lo recuerdas", "memoria", "24", "24 horas", "24h", "lo dije antes", "hablamos antes", "qué recuerdas"],
+        answer: "Sí: en chats autorizados recuerdo los últimos mensajes durante 24 horas, para entender correcciones como «no, eran 20 mil». Si quieres empezar de cero, escribe /nuevo. No guardo notas sueltas ni recuerdos permanentes: dime «llámame X» si quieres que recuerde tu nombre." },
     ],
   },
   en: {
@@ -77,6 +79,8 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
         answer: "Nexus Life is still in development, with no release date or download links yet." },
       { keywords: ["digest", "summary", "reminder", "recap", "daily", "weekly"],
         answer: "In an authorized chat, say \"digest daily\" or \"digest weekly\" and I'll send you your tasks, spending and habits. Say \"digest off\" to stop. Set your time zone with \"timezone America/Bogota\"." },
+      { keywords: ["remember", "memory", "24 hours", "what did i say", "earlier", "before"],
+        answer: "Yes: in authorized chats I remember the latest messages for 24 hours, so I can understand corrections like 'no, it was 20k'. Write /new to start over. I don't store loose notes or permanent memories: say \"call me X\" if you want me to remember your name." },
     ],
   },
 };

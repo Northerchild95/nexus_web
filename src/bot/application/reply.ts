@@ -3,7 +3,7 @@ import type { ChatTurn } from "../../config/chat";
 import { createLogger } from "../../lib/logger";
 import { execute } from "../domain/actions";
 import { parseCommand } from "../domain/commands";
-import { norm } from "../domain/faq";
+import { faqScore, norm } from "../domain/faq";
 import { KNOWLEDGE, type BotLocale } from "../domain/knowledge";
 import { buildMenu } from "../domain/menu";
 import { applyTone } from "../domain/tones";
@@ -128,7 +128,12 @@ export async function buildReply({ text, chatId, updateId, locale, firstName }: 
   if (store && data && !isMenuLabel) {
     try {
       const action = parseCommand(text) ?? (deps.agent ? await deps.agent(text, resolvedLocale, today, history, tone) : null);
-      if (action?.action === "unsupported") return finish({ text: k.unsupported, menu });
+      // Un "unsupported" del LLM solo se ignora si la FAQ coincide con dos o más palabras clave.
+      // Así «recuerdas … 24» se responde, pero «recuérdame pagar mañana» sigue siendo no soportado.
+      if (action?.action === "unsupported") {
+        const faq = faqScore(text, resolvedLocale);
+        return finish({ text: faq && faq.score >= 2 ? faq.answer : k.unsupported, menu });
+      }
       if (action && action.action !== "faq") {
         const actionLocale = action.action === "set_locale" ? action.locale : resolvedLocale;
         const { text: out } = execute(action, data, actionLocale, today);

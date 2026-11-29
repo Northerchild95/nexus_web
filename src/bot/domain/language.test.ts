@@ -16,6 +16,10 @@ test("cada botón del menú público lleva a una respuesta", () => {
     for (const label of KNOWLEDGE[loc].menu) assert.ok(matchFaq(label, loc), `${loc}: "${label}" sin respuesta`);
   }
 });
+test("la FAQ explica la memoria de 24 horas en ambos idiomas", () => {
+  assert.match(matchFaq("¿recuerdas lo que hablamos antes?", "es") ?? "", /24 horas/);
+  assert.match(matchFaq("do you remember our chat?", "en") ?? "", /24 hours/);
+});
 test("cada botón del menú personal es FAQ o comando", () => {
   for (const loc of ["es", "en"] as const) {
     for (const label of KNOWLEDGE[loc].menuPersonal) {

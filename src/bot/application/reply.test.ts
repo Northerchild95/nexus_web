@@ -163,6 +163,16 @@ test("el tono guardado llega a la respuesta de IA", async () => {
   assert.equal(f.data.profile?.tone, "motivador");
   assert.equal(seenTone, "motivador");
 });
+test("un unsupported del LLM no tapa la FAQ sobre la memoria", async () => {
+  const f = fakeStore();
+  const agent = async (): Promise<Action> => ({ action: "unsupported" });
+  const r = await buildReply(
+    msg("hola buen dia, disculpa, recuerda esto, antes de las 24 lo recuerdas?", 1),
+    deps({ store: f.store, agent, isAllowed: () => true }),
+  );
+  assert.match(r!.text, /24 horas/);
+  assert.doesNotMatch(r!.text, /todavía no lo puedo hacer/);
+});
 test("«habla en español» queda guardado aunque el siguiente mensaje parezca inglés", async () => {
   const f = fakeStore();
   const d = deps({ store: f.store, isAllowed: () => true });
