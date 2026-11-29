@@ -7,8 +7,8 @@ import { KNOWLEDGE } from "./knowledge";
 import { parseCommand } from "./commands";
 
 test("FAQ por palabras clave en ambos idiomas", () => {
-  assert.match(matchFaq("¿Cuánto cuesta?", "es") ?? "", /precios/);
-  assert.match(matchFaq("what's the price", "en") ?? "", /pricing/);
+  assert.match(matchFaq("¿Cuánto cuesta?", "es") ?? "", /Planes disponibles/);
+  assert.match(matchFaq("what's the price", "en") ?? "", /Available plans/);
   assert.equal(matchFaq("xyzzy", "es"), null);
 });
 test("cada botón del menú público lleva a una respuesta", () => {

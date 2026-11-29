@@ -176,7 +176,8 @@ test("un unsupported del LLM no tapa la FAQ sobre la memoria", async () => {
 test("/precio responde desde la configuración compartida", async () => {
   const f = fakeStore();
   const r = await buildReply(msg("/precio"), deps({ store: f.store, isAllowed: () => true }));
-  assert.match(r!.text, /información de precios/);
+  assert.match(r!.text, /Planes disponibles/);
+  assert.match(r!.text, /Gratis/);
 });
 test("«habla en español» queda guardado aunque el siguiente mensaje parezca inglés", async () => {
   const f = fakeStore();

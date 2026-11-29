@@ -123,7 +123,7 @@ test("el tono se guarda en el perfil", () => {
 test("el precio sale de la configuración compartida", () => {
   const d = fresh();
   const r = execute({ action: "pricing" }, d, "es", today);
-  assert.match(r.text, /información de precios/);
+  assert.match(r.text, /Planes disponibles/);
   assert.equal(r.changed, false);
 });
 test("el bot recuerda el nombre y el perfil al preguntarle", () => {

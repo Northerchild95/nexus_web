@@ -51,7 +51,7 @@ Para chats autorizados (`TELEGRAM_ALLOWED_CHAT_IDS`) y con Upstash configurado:
 
 ## Precio (fuente única)
 
-Toda la información de precios vive en `src/config/pricing.ts`. Mientras los planes tengan `price: null`, el bot (`/precio`, «¿cuánto cuesta?» y el botón "Precio") y la FAQ de la landing muestran el texto pendiente de `PRICING.pending`. Para publicarlos: rellena `price`, `period`, `features` y `currency` en ese archivo y redespliega; no hay que tocar ni los mensajes ni el bot. `src/lib/pricing.ts` formatea la moneda y arma el texto compartido.
+Toda la información de precios vive en `src/config/pricing.ts`. Hay **tres planes de ejemplo** (Gratis/Free, Pro y Life) con precios en COP, creados solo para aprender el flujo. El bot (`/precio`, «¿cuánto cuesta?» y el botón "Precio") y la FAQ de la landing leen la misma configuración a través de `src/lib/pricing.ts`, así que nunca se contradicen. Para cambiarlos: edita `price`, `period`, `features` y `currency` en ese archivo y redespliega; no hay que tocar ni los mensajes ni el bot. Si todos los planes vuelven a tener `price: null`, se muestra automáticamente el texto pendiente de `PRICING.pending`.
 
 ## Arquitectura y pruebas
 Capas del bot (`src/bot/`), con dependencias que apuntan hacia adentro:

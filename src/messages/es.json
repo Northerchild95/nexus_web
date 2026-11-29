@@ -248,7 +248,7 @@
     },
     "price": {
       "q": "¿Cuánto cuesta?",
-      "a": "Aún no hay información de precios; la app sigue en desarrollo. Cuando lancemos, publicaremos los planes aquí."
+      "a": "Tenemos tres planes: Gratis, Pro y Life. El bot (/precio) y esta sección muestran los detalles y el valor de cada uno."
     },
     "platforms": {
       "q": "¿En qué dispositivos funcionará?",

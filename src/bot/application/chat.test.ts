@@ -70,10 +70,10 @@ test("los botones sugeridos usan la respuesta fija y no gastan IA", async () => 
   assert.equal(calls, 0);
 });
 test("si la IA falla o no existe, cae a la FAQ y luego al texto por defecto", async () => {
-  assert.match(reply(await handleChat(input([user("¿cuánto cuesta?")]), deps({ converser: async () => null }))), /precios/);
+  assert.match(reply(await handleChat(input([user("¿cuánto cuesta?")]), deps({ converser: async () => null }))), /Planes disponibles/);
   assert.match(reply(await handleChat(input([user("xyzzy qwerty")]), deps())), /sugerencia/);
 });
 test("detecta el idioma del último mensaje", async () => {
-  assert.match(reply(await handleChat(input([user("what's the price")], "es"), deps())), /pricing/);
+  assert.match(reply(await handleChat(input([user("what's the price")], "es"), deps())), /Available plans/);
   assert.match(reply(await handleChat(input([user("xyzzy qwerty")], "en"), deps())), /suggestion/);
 });

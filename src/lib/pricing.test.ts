@@ -3,26 +3,30 @@ import test from "node:test";
 import { PRICING } from "../config/pricing";
 import { formatPrice, hasPrices, pricingSummary } from "./pricing";
 
-test("sin precios publicados: texto pendiente en ambos idiomas", () => {
-  assert.equal(hasPrices(), false);
-  assert.match(pricingSummary("es"), /información de precios/);
-  assert.match(pricingSummary("en"), /pricing information/);
+test("tres planes publicados en ambos idiomas", () => {
+  assert.equal(hasPrices(), true);
+  assert.equal(PRICING.plans.length, 3);
+  assert.match(pricingSummary("es"), /Planes disponibles/);
+  assert.match(pricingSummary("es"), /Gratis/);
+  assert.match(pricingSummary("es"), /Pro/);
+  assert.match(pricingSummary("es"), /Life/);
+  assert.match(pricingSummary("en"), /Available plans/);
+  assert.match(pricingSummary("en"), /Free/);
 });
 
-test("con precios: muestra planes, moneda y características", () => {
-  const plan = PRICING.plans[0];
-  const original = { price: plan.price, features: plan.features };
-  plan.price = 29000;
-  plan.features = { es: ["Foco", "Tareas"], en: ["Focus", "Tasks"] };
+test("formatea la moneda configurada", () => {
+  assert.match(formatPrice(29000, "es"), /29\.000/);
+  assert.match(formatPrice(59000, "en"), /59\.000/);
+});
+
+test("si se vacían los precios, vuelve el texto pendiente", () => {
+  const originals = PRICING.plans.map((p) => p.price);
+  PRICING.plans.forEach((p) => { p.price = null; });
   try {
-    assert.equal(hasPrices(), true);
-    assert.match(formatPrice(29000, "es"), /29\.000/);
-    assert.match(pricingSummary("es"), /Planes disponibles/);
-    assert.match(pricingSummary("es"), /Foco/);
-    assert.match(pricingSummary("en"), /Available plans/);
-    assert.match(pricingSummary("en"), /Focus/);
+    assert.equal(hasPrices(), false);
+    assert.match(pricingSummary("es"), /información de precios/);
+    assert.match(pricingSummary("en"), /pricing information/);
   } finally {
-    plan.price = original.price;
-    plan.features = original.features;
+    PRICING.plans.forEach((p, i) => { p.price = originals[i]; });
   }
 });

@@ -19,13 +19,37 @@ export const PRICING: {
   footnote: Localized;
 } = {
   currency: "COP",
+  // Planes de ejemplo para aprender el flujo. Sustituir por precios reales antes de publicar.
   plans: [
     {
-      id: "nexus-life",
-      name: { es: "Nexus Life", en: "Nexus Life" },
-      price: null,
+      id: "free",
+      name: { es: "Gratis", en: "Free" },
+      price: 0,
       period: "month",
-      features: { es: [], en: [] },
+      features: {
+        es: ["Modo foco básico", "Tareas ilimitadas", "3 hábitos"],
+        en: ["Basic focus mode", "Unlimited tasks", "3 habits"],
+      },
+    },
+    {
+      id: "pro",
+      name: { es: "Pro", en: "Pro" },
+      price: 29000,
+      period: "month",
+      features: {
+        es: ["Modo foco con sonidos", "Hábitos con rachas", "Gastos por categoría", "Resumen semanal"],
+        en: ["Focus mode with sounds", "Habit streaks", "Spending by category", "Weekly summary"],
+      },
+    },
+    {
+      id: "life",
+      name: { es: "Life", en: "Life" },
+      price: 59000,
+      period: "month",
+      features: {
+        es: ["Todo lo de Pro", "Tendencias y logros", "Resumen proactivo en Telegram", "Soporte prioritario"],
+        en: ["Everything in Pro", "Trends and achievements", "Proactive Telegram digest", "Priority support"],
+      },
     },
   ],
   pending: {
