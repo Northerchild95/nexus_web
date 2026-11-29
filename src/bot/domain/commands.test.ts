@@ -39,6 +39,13 @@ test("deshacer y tono", () => {
   assert.deepEqual(parseCommand("tono directo"), { action: "set_tone", tone: "directo" });
   assert.deepEqual(parseCommand("/tono warm"), { action: "set_tone", tone: "cercano" });
 });
+test("guías paso a paso", () => {
+  assert.deepEqual(parseCommand("cómo funciona el modo foco"), { action: "guide", key: "focus" });
+  assert.deepEqual(parseCommand("más sobre gastos"), { action: "guide", key: "finance" });
+  assert.deepEqual(parseCommand("detalles de hábitos"), { action: "guide", key: "habits" });
+  assert.deepEqual(parseCommand("guía de tareas"), { action: "guide", key: "tasks" });
+  assert.deepEqual(parseCommand("explica el resumen"), { action: "guide", key: "digest" });
+});
 test("precio y planes", () => {
   assert.deepEqual(parseCommand("precio"), { action: "pricing" });
   assert.deepEqual(parseCommand("/planes"), { action: "pricing" });

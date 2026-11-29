@@ -1,5 +1,6 @@
 import { pricingSummary } from "../../lib/pricing";
 import { norm } from "./faq";
+import { GUIDES } from "./guides";
 import type { BotLocale } from "./knowledge";
 import { inPeriod, monthExpenses, pendingTasks } from "./stats";
 import type { Action, Category, DigestFrequency, Period, UndoEntry, UserData } from "./types";
@@ -141,6 +142,8 @@ export function execute(a: Action, d: UserData, loc: BotLocale, today: string): 
     }
     case "pricing":
       return { changed: false, text: pricingSummary(loc) };
+    case "guide":
+      return { changed: false, text: GUIDES[a.key].body[loc] };
     case "my_profile": {
       const p = d.profile;
       if (!p?.name) {

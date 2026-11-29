@@ -1,4 +1,5 @@
 import { guessCategory } from "./actions";
+import { matchGuideKey } from "./guides";
 import type { Action, Tone } from "./types";
 
 function parseAmount(raw: string): number | null {
@@ -20,6 +21,13 @@ export function parseCommand(text: string): Action | null {
   // porque eso puede ser una consulta de gastos.
   if (/^\/?(?:precio|precios|planes|price|pricing|cu[aá]nto cuesta|how much does it cost)\b/i.test(t)) {
     return { action: "pricing" };
+  }
+
+  // Guías paso a paso: «cómo funciona el modo foco», «más sobre gastos», «guía de tareas»...
+  const guideMatch = t.match(/^\/?(?:gu[ií]a|m[aá]s(?: info| informaci[oó]n)?|detalles?|explica(?:me)?|c[oó]mo funciona(?:n)?|c[oó]mo creo|c[oó]mo registro|c[oó]mo se usa(?:n)?)\s+(?:sobre\s+|de\s+|del\s+|la\s+|el\s+)?(.+)$/i);
+  if (guideMatch) {
+    const key = matchGuideKey(guideMatch[1]);
+    if (key) return { action: "guide", key };
   }
 
   if ((m = t.match(/^\/?(?:gast[eé]|gasto|expense|spent)\s+(\S+)\s*(.*)$/i))) {

@@ -1,4 +1,7 @@
-import { CATEGORIES, DIGEST_FREQUENCIES, TONES, type Action, type Category, type DigestFrequency, type Period, type Tone } from "./types";
+import {
+  CATEGORIES, DIGEST_FREQUENCIES, GUIDE_KEYS, TONES,
+  type Action, type Category, type DigestFrequency, type GuideKey, type Period, type Tone,
+} from "./types";
 
 const str = (v: unknown, max = 120) =>
   typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
@@ -69,6 +72,8 @@ export function validateAction(raw: unknown): Action | null {
       return { action: "my_profile" };
     case "pricing":
       return { action: "pricing" };
+    case "guide":
+      return GUIDE_KEYS.includes(o.key as GuideKey) ? { action: "guide", key: o.key as GuideKey } : null;
     case "faq":
       return { action: "faq" };
     case "unsupported":
