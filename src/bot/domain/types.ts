@@ -8,7 +8,7 @@ export const TONES = ["cercano", "directo", "motivador"] as const;
 export type Tone = (typeof TONES)[number];
 export const DIGEST_FREQUENCIES = ["off", "daily", "weekly"] as const;
 export type DigestFrequency = (typeof DIGEST_FREQUENCIES)[number];
-export const GUIDE_KEYS = ["focus", "tasks", "habits", "finance", "digest"] as const;
+export const GUIDE_KEYS = ["focus", "tasks", "habits", "finance", "digest", "link"] as const;
 export type GuideKey = (typeof GUIDE_KEYS)[number];
 export const DEFAULT_TIMEZONE = "America/Bogota";
 

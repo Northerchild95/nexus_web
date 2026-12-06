@@ -19,8 +19,8 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
     fallback:
       "No tengo esa información. Solo puedo responder preguntas sobre Nexus Life (no registro tareas ni hábitos; para eso está la app). Usa los botones de abajo o pregúntame con otras palabras.",
     fallbackWeb: "No tengo esa información. Solo puedo responder preguntas sobre Nexus Life; prueba con una sugerencia o pregunta con otras palabras.",
-    menu: ["Qué es", "Funciones", "Foco", "Tareas", "Hábitos", "Finanzas", "Precio", "Lanzamiento"],
-    menuPersonal: ["Mis tareas", "Mis gastos", "Qué es", "Funciones", "Precio", "Lanzamiento"],
+    menu: ["Qué es", "Funciones", "Foco", "Tareas", "Hábitos", "Finanzas", "Precio", "Lanzamiento", "Vincular"],
+    menuPersonal: ["Mis tareas", "Mis gastos", "Qué es", "Funciones", "Precio", "Lanzamiento", "Vincular"],
     welcomePersonal:
       "¡Hola! Además de responder dudas, guardo tus gastos, tareas y hábitos, y recuerdo lo que hablamos durante 24 h. Prueba: «gasté 18 mil en almuerzo», «tarea pagar internet el viernes», «¿cuánto llevo en comida este mes?». Si te equivocas, dime «deshacer»; cambia mi forma de hablar con «tono directo», activa un resumen con «resumen diario» y empieza de cero con /nuevo.",
     unsupported:
@@ -46,6 +46,8 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
         answer: "En un chat autorizado escribe «resumen diario» o «resumen semanal» y te enviaré tus tareas, gastos y hábitos. Con «resumen off» lo desactivas. Ajusta la zona horaria con «zona America/Bogota».\n\nPara ver los pasos, dime «cómo funciona el resumen»." },
       { keywords: ["recuerdas", "lo recuerdas", "memoria", "24", "24 horas", "24h", "lo dije antes", "hablamos antes", "qué recuerdas"],
         answer: "Sí: en chats autorizados recuerdo los últimos mensajes durante 24 horas, para entender correcciones como «no, eran 20 mil». Si quieres empezar de cero, escribe /nuevo. No guardo notas sueltas ni recuerdos permanentes: dime «llámame X» si quieres que recuerde tu nombre." },
+      { keywords: ["vincular", "vinculacion", "enlazar", "link", "telegram web", "por que vincular", "para que vincular"],
+        answer: "Vincular es opcional: conecta el chat de esta web con tu Telegram para que el asistente te trate por tu nombre y use tu idioma y tono. Solo lee ese perfil: nunca tus gastos, tareas ni hábitos. Escribe /vincular en Telegram, pega aquí el código de 6 dígitos y puedes desvincular cuando quieras.\n\nPara ver los pasos, dime «cómo funciona la vinculación»." },
     ],
   },
   en: {
@@ -54,8 +56,8 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
     fallback:
       "I don't have that information. I can only answer questions about Nexus Life (I don't log tasks or habits; the app does that). Use the buttons below or rephrase your question.",
     fallbackWeb: "I don't have that information. I can only answer questions about Nexus Life; try a suggestion or rephrase your question.",
-    menu: ["What is it", "Features", "Focus", "Tasks", "Habits", "Finance", "Price", "Release"],
-    menuPersonal: ["My tasks", "My expenses", "What is it", "Features", "Price", "Release"],
+    menu: ["What is it", "Features", "Focus", "Tasks", "Habits", "Finance", "Price", "Release", "Link"],
+    menuPersonal: ["My tasks", "My expenses", "What is it", "Features", "Price", "Release", "Link"],
     welcomePersonal:
       "Hi! Besides answering questions, I save your expenses, tasks and habits, and remember our chat for 24 h. Try: \"spent 18k on lunch\", \"task pay internet on Friday\", \"how much have I spent on food this month?\". If you make a mistake, say \"undo\"; change how I talk with \"tone direct\", get a summary with \"digest daily\" and start over with /new.",
     unsupported:
@@ -81,6 +83,8 @@ export const KNOWLEDGE: Record<BotLocale, Knowledge> = {
         answer: "In an authorized chat, say \"digest daily\" or \"digest weekly\" and I'll send you your tasks, spending and habits. Say \"digest off\" to stop. Set your time zone with \"timezone America/Bogota\".\n\nWant the steps? Say \"how does the digest work\"." },
       { keywords: ["remember", "memory", "24 hours", "what did i say", "earlier", "before"],
         answer: "Yes: in authorized chats I remember the latest messages for 24 hours, so I can understand corrections like 'no, it was 20k'. Write /new to start over. I don't store loose notes or permanent memories: say \"call me X\" if you want me to remember your name." },
+      { keywords: ["link", "linking", "connect telegram", "why link", "what is linking", "enlazar"],
+        answer: "Linking is optional: it connects this web chat with your Telegram so the assistant can call you by name and use your language and tone. It only reads that profile: never your expenses, tasks or habits. Type /link in Telegram, paste the 6-digit code here, and you can unlink anytime.\n\nWant the steps? Say \"how does linking work\"." },
     ],
   },
 };
