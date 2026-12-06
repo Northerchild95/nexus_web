@@ -51,6 +51,7 @@ test("guías paso a paso", () => {
   assert.deepEqual(parseCommand("detalles de hábitos"), { action: "guide", key: "habits" });
   assert.deepEqual(parseCommand("guía de tareas"), { action: "guide", key: "tasks" });
   assert.deepEqual(parseCommand("explica el resumen"), { action: "guide", key: "digest" });
+  assert.deepEqual(parseCommand("cómo funciona la vinculación"), { action: "guide", key: "link" });
 });
 test("precio y planes", () => {
   assert.deepEqual(parseCommand("precio"), { action: "pricing" });

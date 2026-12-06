@@ -194,6 +194,19 @@ test("pide una guía y recibe los pasos completos", async () => {
   assert.match(r!.text, /temporizador/);
   assert.ok(r!.text.length > 300);
 });
+test("pregunta libre sobre vincular responde con la FAQ sin gastar al agente", async () => {
+  const f = fakeStore();
+  let calls = 0;
+  const agent = async () => { calls++; return null; };
+  const r = await buildReply(msg("¿por qué es vincular con telegram?"), deps({ store: f.store, agent, isAllowed: () => true }));
+  assert.match(r!.text, /Vincular es opcional/);
+  assert.equal(calls, 0);
+});
+test("pregunta sobre la vinculación guía paso a paso", async () => {
+  const f = fakeStore();
+  const r = await buildReply(msg("cómo funciona la vinculación"), deps({ store: f.store, isAllowed: () => true }));
+  assert.match(r!.text, /1\. En Telegram escribe \/vincular/);
+});
 test("/precio responde desde la configuración compartida", async () => {
   const f = fakeStore();
   const r = await buildReply(msg("/precio"), deps({ store: f.store, isAllowed: () => true }));

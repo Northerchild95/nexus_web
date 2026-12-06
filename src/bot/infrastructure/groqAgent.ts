@@ -23,7 +23,7 @@ Acciones posibles:
 {"action":"undo"}  (deshacer la última acción: borrar el último gasto/tarea/hábito o revertir la última edición)
 {"action":"my_profile"}  (el usuario pregunta por su nombre, idioma, tono o resumen; responde con esta acción, nunca adivines datos)
 {"action":"pricing"}  (el usuario pregunta por precio, planes o coste; responde con esta acción, nunca inventes cifras)
-{"action":"guide","key":"focus|tasks|habits|finance|digest"}  (el usuario pide explicación paso a paso de una función; elige la clave por el tema)
+{"action":"guide","key":"focus|tasks|habits|finance|digest|link"}  (el usuario pide explicación paso a paso de una función; elige la clave por el tema)
 {"action":"link_start"}  (el usuario quiere vincular el chat web con Telegram)
 {"action":"unlink_all"}  (el usuario quiere desvincular el chat web de Telegram)
 {"action":"faq"}  (preguntas sobre qué es la app, funciones, precio, lanzamiento, saludos)

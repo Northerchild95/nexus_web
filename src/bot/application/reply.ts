@@ -8,6 +8,7 @@ import { faqScore, norm } from "../domain/faq";
 import { KNOWLEDGE, type BotLocale } from "../domain/knowledge";
 import { buildMenu } from "../domain/menu";
 import { applyTone } from "../domain/tones";
+import { isQuestion } from "../domain/detect";
 import type { UserData } from "../domain/types";
 import type { Deps } from "./ports";
 import { answerPublic } from "./publicReply";
@@ -128,7 +129,12 @@ export async function buildReply({ text, chatId, updateId, locale, firstName }: 
 
   if (store && data && !isMenuLabel) {
     try {
-      const action = parseCommand(text) ?? (deps.agent ? await deps.agent(text, resolvedLocale, today, history, tone) : null);
+      const action =
+        parseCommand(text) ??
+        // Pregunta libre con FAQ conocida (p. ej. «¿por qué es vincular con Telegram?»): respondemos por la
+        // rama fija en vez de gastar una llamada al LLM. El agente sigue para el resto del texto.
+        (faqScore(text, resolvedLocale) && isQuestion(text) ? { action: "faq" } : null) ??
+        (deps.agent ? await deps.agent(text, resolvedLocale, today, history, tone) : null);
       // Un "unsupported" del LLM solo se ignora si la FAQ coincide con dos o más palabras clave.
       // Así «recuerdas … 24» se responde, pero «recuérdame pagar mañana» sigue siendo no soportado.
       if (action?.action === "link_start") {

@@ -10,6 +10,8 @@ test("detecta la función aunque el usuario use sinónimos", () => {
   assert.equal(matchGuideKey("habitos y racha"), "habits");
   assert.equal(matchGuideKey("gastos por categoria"), "finance");
   assert.equal(matchGuideKey("resumen diario"), "digest");
+  assert.equal(matchGuideKey("cómo funciona la vinculación"), "link");
+  assert.equal(matchGuideKey("por que vincular con telegram"), "link");
   assert.equal(matchGuideKey("precio"), null);
 });
 

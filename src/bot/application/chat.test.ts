@@ -78,6 +78,10 @@ test("detecta el idioma del último mensaje", async () => {
   assert.match(reply(await handleChat(input([user("what's the price")], "es"), deps())), /Available plans/);
   assert.match(reply(await handleChat(input([user("xyzzy qwerty")], "en"), deps())), /suggestion/);
 });
+test("preguntas sobre vincular en el chat web caen a la FAQ", async () => {
+  const r = await handleChat(input([user("¿por qué es vincular con telegram?")]), deps({ converser: async () => null }));
+  assert.match(reply(r), /Vincular es opcional/);
+});
 test("el vínculo aporta solo nombre, idioma y tono al conversador", async () => {
   let seen: unknown;
   const converser: Converser = async (_h, _l, profile) => { seen = profile; return "Hola"; };

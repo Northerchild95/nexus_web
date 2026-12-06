@@ -142,6 +142,30 @@ export const GUIDES: Record<GuideKey, Guide> = {
       ].join("\n"),
     },
   },
+  link: {
+    prompt: { es: "cómo funciona la vinculación", en: "how does linking work" },
+    keywords: ["vincular", "vinculacion", "enlazar", "link", "telegram web", "por que vincular", "para que vincular", "conectar"],
+    body: {
+      es: [
+        "Vincular conecta el chat de esta web con tu Telegram para que el asistente te conozca:",
+        "",
+        "1. En Telegram escribe /vincular y el bot te dará un código de 6 dígitos (caduca en 10 minutos).",
+        "2. En la web abre el chat y pulsa «Vincular con Telegram»; pega el código y ya está.",
+        "3. El asistente te saluda por tu nombre y usa tu idioma y tono en las respuestas.",
+        "",
+        "Solo se lee tu nombre, idioma y tono: nunca tus gastos, tareas ni hábitos. Desvincula con /desvincular o desde el chat.",
+      ].join("\n"),
+      en: [
+        "Linking connects this web chat with your Telegram so the assistant gets to know you:",
+        "",
+        "1. In Telegram send /link and the bot will give you a 6-digit code (valid for 10 minutes).",
+        "2. On the web open the chat and press \"Link with Telegram\"; paste the code and you're done.",
+        "3. The assistant will greet you by name and use your language and tone in answers.",
+        "",
+        "Only your name, language and tone are read: never your expenses, tasks or habits. Unlink with /unlink or from the chat.",
+      ].join("\n"),
+    },
+  },
 };
 
 /** Detecta de qué función quiere hablar el usuario, aunque use sinónimos. */
