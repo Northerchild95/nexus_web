@@ -83,6 +83,7 @@
   "Nav": {
     "label": "Main navigation",
     "features": "Features",
+    "pricing": "Pricing",
     "about": "About us",
     "milestones": "Milestones",
     "opinions": "Reviews",
@@ -130,6 +131,18 @@
       "p1": "Trends on how your week is going.",
       "p2": "Achievements that recognize your consistency.",
       "p3": "A summary on the home screen to start the day with context."
+    }
+  },
+  "Pricing": {
+    "title": "A plan for every moment",
+    "lead": "Start for free and level up when you need to. Prices are indicative while the app is in development.",
+    "popular": "Most popular",
+    "cta": "Ask on Telegram",
+    "soon": "Coming soon",
+    "period": {
+      "month": "month",
+      "year": "year",
+      "once": "one-time"
     }
   },
   "About": {
@@ -298,7 +311,7 @@
     },
     "bot": {
       "title": "Assistant (Telegram and web chat)",
-      "text": "On Telegram it answers with predefined texts and, if it can't find an answer, queries a free AI model (Groq). If your chat is authorized, we store your expenses, tasks and habits in Upstash, along with your name (from Telegram or the one you give us with \"call me X\"), your language and your preferred tone. We also remember the latest messages for 24 hours to understand corrections; you can delete them anytime with /new. If you enable summaries, we store that preference and your time zone to send a scheduled message; you can turn them off with \"digest off\". In the web chat, your latest messages are sent to Groq to generate the reply. We don't store those conversations. The chat limits messages per visitor (by IP, only for a few minutes) to prevent abuse."
+      "text": "On Telegram it answers with predefined texts and, if it can't find an answer, queries a free AI model (Groq). If your chat is authorized, we store your expenses, tasks and habits in Upstash, along with your name (from Telegram or the one you give us with \"call me X\"), your language and your preferred tone. We also remember the latest messages for 24 hours to understand corrections; you can delete them anytime with /new. If you enable summaries, we store that preference and your time zone to send a scheduled message; you can turn them off with \"digest off\". If you link the web chat with /link, the web can read your name, language and tone, never your expenses, tasks or habits. You can unlink with /unlink or from the chat itself. In the web chat, your latest messages are sent to Groq to generate the reply. We don't store those conversations. The chat limits messages per visitor (by IP, only for a few minutes) to prevent abuse."
     },
     "app": {
       "title": "The app",
@@ -336,7 +349,13 @@
     "thinking": "Typing…",
     "error": "I couldn't answer right now. Please try again in a moment.",
     "rateLimited": "You've sent a lot of messages. Wait a few minutes and try again.",
-    "reset": "New conversation"
+    "reset": "New conversation",
+    "linkTitle": "Link with Telegram",
+    "linkPlaceholder": "6-digit code",
+    "linkButton": "Link",
+    "linkError": "Invalid or expired code. Ask for a new one with /link.",
+    "linked": "Linked",
+    "unlink": "Unlink"
   },
   "Subscribe": {
     "title": "Hear when it's out",

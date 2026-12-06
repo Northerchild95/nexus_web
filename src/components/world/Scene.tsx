@@ -21,7 +21,7 @@ export default function Scene({ item, flow }: { item: SceneItem; flow: boolean }
       className={`flex items-center justify-between rounded-4xl shadow-card ${item.tint} ${layout}`}
     >
       <div className="max-w-[380px]">
-        <h2 id={`scene-${item.id}`} data-reveal className="text-4xl font-bold leading-[1.1] tracking-tight">
+        <h2 id={`scene-${item.id}`} data-reveal className="text-heading font-bold">
           {item.title}
         </h2>
         <p data-reveal className="mt-4 text-lg leading-7 text-ink/75">{item.copy}</p>

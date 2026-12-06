@@ -83,6 +83,7 @@
   "Nav": {
     "label": "Navegación principal",
     "features": "Funciones",
+    "pricing": "Precios",
     "about": "Quiénes somos",
     "milestones": "Hitos",
     "opinions": "Opiniones",
@@ -130,6 +131,18 @@
       "p1": "Tendencias de cómo va tu semana.",
       "p2": "Logros que reconocen tu constancia.",
       "p3": "Un resumen en el inicio para empezar el día con contexto."
+    }
+  },
+  "Pricing": {
+    "title": "Un plan para cada momento",
+    "lead": "Empieza gratis y sube de nivel cuando lo necesites. Los precios son orientativos mientras la app está en desarrollo.",
+    "popular": "Más elegido",
+    "cta": "Preguntar en Telegram",
+    "soon": "Próximamente",
+    "period": {
+      "month": "mes",
+      "year": "año",
+      "once": "pago único"
     }
   },
   "About": {
@@ -298,7 +311,7 @@
     },
     "bot": {
       "title": "Asistente (Telegram y chat web)",
-      "text": "En Telegram responde con textos predefinidos y, si no encuentra la respuesta, consulta un modelo de IA gratuito (Groq). Si tu chat está autorizado, guardamos en Upstash tus gastos, tareas y hábitos, además de tu nombre (el de Telegram o el que nos pidas con «llámame X»), tu idioma y tu tono preferido. También recordamos los últimos mensajes de la conversación durante 24 horas para entender correcciones; puedes borrarlos cuando quieras con /nuevo. Si activas los resúmenes, guardamos esa preferencia y tu zona horaria para enviarte un mensaje programado; puedes desactivarlos con «resumen off». En el chat de la web, tus últimos mensajes se envían a Groq para generar la respuesta. No guardamos esas conversaciones. El chat limita los mensajes por visitante (según su IP, solo durante unos minutos) para evitar abusos."
+      "text": "En Telegram responde con textos predefinidos y, si no encuentra la respuesta, consulta un modelo de IA gratuito (Groq). Si tu chat está autorizado, guardamos en Upstash tus gastos, tareas y hábitos, además de tu nombre (el de Telegram o el que nos pidas con «llámame X»), tu idioma y tu tono preferido. También recordamos los últimos mensajes de la conversación durante 24 horas para entender correcciones; puedes borrarlos cuando quieras con /nuevo. Si activas los resúmenes, guardamos esa preferencia y tu zona horaria para enviarte un mensaje programado; puedes desactivarlos con «resumen off». Si vinculas el chat web con /vincular, la web puede leer tu nombre, idioma y tono, nunca tus gastos, tareas ni hábitos. Puedes desvincularlo con /desvincular o desde el propio chat. En el chat de la web, tus últimos mensajes se envían a Groq para generar la respuesta. No guardamos esas conversaciones. El chat limita los mensajes por visitante (según su IP, solo durante unos minutos) para evitar abusos."
     },
     "app": {
       "title": "La app",
@@ -336,7 +349,13 @@
     "thinking": "Escribiendo…",
     "error": "No pude responder ahora. Inténtalo de nuevo en un momento.",
     "rateLimited": "Has enviado muchos mensajes. Espera unos minutos e inténtalo otra vez.",
-    "reset": "Nueva conversación"
+    "reset": "Nueva conversación",
+    "linkTitle": "Vincular con Telegram",
+    "linkPlaceholder": "Código de 6 dígitos",
+    "linkButton": "Vincular",
+    "linkError": "Código no válido o caducado. Pide uno nuevo con /vincular.",
+    "linked": "Vinculado",
+    "unlink": "Desvincular"
   },
   "Subscribe": {
     "title": "Entérate cuando salga",

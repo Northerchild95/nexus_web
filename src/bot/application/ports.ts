@@ -13,6 +13,17 @@ export interface HistoryStore {
   save(chatId: number, turns: ChatTurn[]): Promise<void>;
   clear(chatId: number): Promise<void>;
 }
+/** Perfil mínimo que el chat web puede leer tras un vínculo explícito. Nunca incluye gastos, tareas ni hábitos. */
+export type LinkedProfile = { name?: string; locale?: BotLocale; tone?: Tone };
+/** Códigos de un solo uso y relación visitante↔chat de Telegram. */
+export interface LinkStore {
+  issue(chatId: number, code: string): Promise<boolean>;
+  claim(code: string): Promise<number | null>;
+  bind(visitorId: string, chatId: number): Promise<void>;
+  get(visitorId: string): Promise<number | null>;
+  unbind(visitorId: string): Promise<void>;
+  unbindChat(chatId: number): Promise<void>;
+}
 export type Agent = (text: string, locale: BotLocale, today: string, history?: ChatTurn[], tone?: Tone) => Promise<Action | null>;
 export type Answerer = (question: string, locale: BotLocale, history?: ChatTurn[], tone?: Tone) => Promise<string | null>;
 export type Sender = (chatId: number, text: string, menu?: string[]) => Promise<void>;
@@ -28,12 +39,18 @@ export interface DigestClaims {
   release(chatId: number, day: string): Promise<void>;
 }
 /** Conversa con contexto: recibe los últimos mensajes y devuelve la respuesta (o null si la IA falla). */
-export type Converser = (history: ChatTurn[], locale: BotLocale) => Promise<string | null>;
-export type ChatDeps = { converser: Converser | null; limiter: RateLimiter };
+export type Converser = (history: ChatTurn[], locale: BotLocale, profile?: LinkedProfile) => Promise<string | null>;
+export type ChatDeps = {
+  converser: Converser | null;
+  limiter: RateLimiter;
+  links: LinkStore | null;
+  users: UserStore | null;
+};
 
 export type Deps = {
   store: UserStore | null; // null = Upstash sin configurar
   history: HistoryStore | null; // null = Upstash sin configurar
+  links: LinkStore | null; // null = Upstash sin configurar
   agent: Agent | null; // null = sin key de Groq
   answerer: Answerer | null;
   isAllowed: (chatId: number) => boolean;

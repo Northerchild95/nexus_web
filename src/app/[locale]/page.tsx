@@ -13,6 +13,7 @@ import Hero from "@/components/sections/Hero";
 import HowItWorks from "@/components/sections/HowItWorks";
 import Milestones from "@/components/sections/Milestones";
 import Opinions from "@/components/sections/Opinions";
+import Pricing from "@/components/sections/Pricing";
 import Privacy from "@/components/sections/Privacy";
 import Subscribe from "@/components/sections/Subscribe";
 import Tech from "@/components/sections/Tech";
@@ -35,6 +36,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <WorldSection />
       <HowItWorks />
       <Features />
+      <Pricing />
       <About />
       <Tech />
       <Milestones />

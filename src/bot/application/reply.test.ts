@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { ChatTurn } from "../../config/chat";
 import type { Action, UserData } from "../domain/types";
-import type { Deps } from "./ports";
+import type { Deps, LinkStore } from "./ports";
 import { buildReply } from "./reply";
 
 function fakeStore(opts: { failLoad?: boolean } = {}) {
@@ -32,7 +32,21 @@ function fakeHistory(initial: ChatTurn[] = []) {
   };
 }
 
-const deps = (over: Partial<Deps> = {}): Deps => ({ store: null, history: null, agent: null, answerer: null, isAllowed: () => false, today: () => "2026-11-07", ...over });
+function fakeLinks() {
+  const codes = new Map<string, number>();
+  const visitors = new Map<string, number>();
+  const store: LinkStore = {
+    issue: async (chatId, code) => { if (codes.has(code)) return false; codes.set(code, chatId); return true; },
+    claim: async (code) => { const chatId = codes.get(code) ?? null; codes.delete(code); return chatId; },
+    bind: async (visitorId, chatId) => { visitors.set(visitorId, chatId); },
+    get: async (visitorId) => visitors.get(visitorId) ?? null,
+    unbind: async (visitorId) => { visitors.delete(visitorId); },
+    unbindChat: async (chatId) => { for (const [v, id] of visitors) if (id === chatId) visitors.delete(v); },
+  };
+  return { codes, visitors, store };
+}
+
+const deps = (over: Partial<Deps> = {}): Deps => ({ store: null, history: null, links: null, agent: null, answerer: null, isAllowed: () => false, today: () => "2026-11-07", ...over });
 const msg = (text: string, updateId = 1, firstName?: string, locale: "es" | "en" = "es") => ({ text, chatId: 7, updateId, locale, firstName });
 
 test("público: responde con la FAQ", async () => {
@@ -206,6 +220,26 @@ test("pregunta por el nombre se responde desde el perfil", async () => {
   f.data.profile = { name: "Jhonatan", locale: "es" };
   const r = await buildReply(msg("¿recuerdas mi nombre?"), deps({ store: f.store, isAllowed: () => true }));
   assert.match(r!.text, /Te llamas Jhonatan/);
+});
+test("/vincular entrega un código de 6 dígitos", async () => {
+  const f = fakeStore();
+  const l = fakeLinks();
+  const r = await buildReply(msg("/vincular"), deps({ store: f.store, links: l.store, isAllowed: () => true }));
+  assert.match(r!.text, /\b\d{6}\b/);
+  assert.equal(l.codes.size, 1);
+});
+test("/desvincular rompe los vínculos de ese chat", async () => {
+  const f = fakeStore();
+  const l = fakeLinks();
+  l.visitors.set("a", 7);
+  const r = await buildReply(msg("/desvincular"), deps({ store: f.store, links: l.store, isAllowed: () => true }));
+  assert.match(r!.text, /desvinculado/i);
+  assert.equal(l.visitors.size, 0);
+});
+test("sin Upstash, /vincular no promete un código", async () => {
+  const f = fakeStore();
+  const r = await buildReply(msg("/vincular"), deps({ store: f.store, isAllowed: () => true }));
+  assert.match(r!.text, /todavía no lo puedo hacer/);
 });
 test("/resumen diario y /zona actualizan el perfil", async () => {
   const f = fakeStore();

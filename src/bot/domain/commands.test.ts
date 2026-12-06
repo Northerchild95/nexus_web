@@ -39,6 +39,12 @@ test("deshacer y tono", () => {
   assert.deepEqual(parseCommand("tono directo"), { action: "set_tone", tone: "directo" });
   assert.deepEqual(parseCommand("/tono warm"), { action: "set_tone", tone: "cercano" });
 });
+test("vínculo con Telegram", () => {
+  assert.deepEqual(parseCommand("/vincular"), { action: "link_start" });
+  assert.deepEqual(parseCommand("link"), { action: "link_start" });
+  assert.deepEqual(parseCommand("/desvincular"), { action: "unlink_all" });
+  assert.deepEqual(parseCommand("unlink"), { action: "unlink_all" });
+});
 test("guías paso a paso", () => {
   assert.deepEqual(parseCommand("cómo funciona el modo foco"), { action: "guide", key: "focus" });
   assert.deepEqual(parseCommand("más sobre gastos"), { action: "guide", key: "finance" });

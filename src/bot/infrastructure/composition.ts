@@ -9,6 +9,7 @@ import { createGroqConverser } from "./groqConverser";
 import { createTelegramSender } from "./telegramApi";
 import { createUpstashDigest } from "./upstashDigest";
 import { createUpstashHistory } from "./upstashHistory";
+import { createUpstashLink } from "./upstashLink";
 import { createUpstashStore } from "./upstashStore";
 
 type Env = Record<string, string | undefined>;
@@ -29,6 +30,7 @@ export function createDeps(env: Env = process.env): Deps {
   return {
     store: upstash ? createUpstashStore(upstash.url, upstash.token) : null,
     history: upstash ? createUpstashHistory(upstash.url, upstash.token) : null,
+    links: upstash ? createUpstashLink(upstash.url, upstash.token) : null,
     agent: agent && (async (...args: Parameters<Agent>) => ((await aiBudget.allow("global")) ? agent(...args) : null)),
     answerer: answerer && (async (...args: Parameters<Answerer>) => ((await aiBudget.allow("global")) ? answerer(...args) : null)),
     isAllowed: (chatId) => allowed.includes(String(chatId)),
@@ -61,10 +63,15 @@ export function createChatDeps(env: Env = process.env): ChatDeps {
   const converser: Converser | null = env.GROQ_API_KEY ? createGroqConverser({ apiKey: env.GROQ_API_KEY, model }) : null;
   const perVisitor = createLimiter(env, { prefix: "chat:ip:", limit: 20, windowSec: 600 });
   const aiBudget = createLimiter(env, { prefix: "chat:ai:", limit: 600, windowSec: 86400 });
+  const upstash = env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+    ? { url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN }
+    : null;
 
   return {
     limiter: perVisitor,
     // Cada respuesta de IA gasta del presupuesto diario; al agotarse, el chat cae a la FAQ.
-    converser: converser && (async (h, l) => ((await aiBudget.allow("global")) ? converser(h, l) : null)),
+    converser: converser && (async (h, l, p) => ((await aiBudget.allow("global")) ? converser(h, l, p) : null)),
+    links: upstash ? createUpstashLink(upstash.url, upstash.token) : null,
+    users: upstash ? createUpstashStore(upstash.url, upstash.token) : null,
   };
 }

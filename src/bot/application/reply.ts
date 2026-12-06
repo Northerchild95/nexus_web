@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { BOT_HISTORY_LIMIT } from "../../config/bot";
 import type { ChatTurn } from "../../config/chat";
 import { createLogger } from "../../lib/logger";
@@ -130,6 +131,21 @@ export async function buildReply({ text, chatId, updateId, locale, firstName }: 
       const action = parseCommand(text) ?? (deps.agent ? await deps.agent(text, resolvedLocale, today, history, tone) : null);
       // Un "unsupported" del LLM solo se ignora si la FAQ coincide con dos o más palabras clave.
       // Así «recuerdas … 24» se responde, pero «recuérdame pagar mañana» sigue siendo no soportado.
+      if (action?.action === "link_start") {
+        if (!deps.links) return finish({ text: k.unsupported, menu }, false);
+        const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+        const ok = await deps.links.issue(chatId, code);
+        return finish({
+          text: ok
+            ? T(`Tu código es ${code}. Ábrelo en la web, abre el chat y pégalo en «Vincular». Caduca en 10 minutos.`, `Your code is ${code}. Open the web chat and paste it into "Link". It expires in 10 minutes.`)
+            : T("No pude generar el código. Inténtalo de nuevo.", "Couldn't generate the code. Try again."),
+          menu,
+        }, false);
+      }
+      if (action?.action === "unlink_all") {
+        await deps.links?.unbindChat(chatId);
+        return finish({ text: T("Chat web desvinculado.", "Web chat unlinked."), menu }, false);
+      }
       if (action?.action === "unsupported") {
         const faq = faqScore(text, resolvedLocale);
         return finish({ text: faq && faq.score >= 2 ? faq.answer : k.unsupported, menu });

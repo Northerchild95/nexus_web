@@ -72,6 +72,10 @@ export function validateAction(raw: unknown): Action | null {
       return { action: "my_profile" };
     case "pricing":
       return { action: "pricing" };
+    case "link_start":
+      return { action: "link_start" };
+    case "unlink_all":
+      return { action: "unlink_all" };
     case "guide":
       return GUIDE_KEYS.includes(o.key as GuideKey) ? { action: "guide", key: o.key as GuideKey } : null;
     case "faq":

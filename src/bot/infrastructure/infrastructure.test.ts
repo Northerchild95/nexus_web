@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createDeps, createDigestDeps } from "./composition";
+import { createChatDeps, createDeps, createDigestDeps } from "./composition";
 import { createGroqAgent } from "./groqAgent";
 import { createGroqConverser } from "./groqConverser";
 import { buildKeyboard, createTelegramSender } from "./telegramApi";
@@ -26,6 +26,15 @@ test("conversador Groq: envía sistema + historial en orden y devuelve el texto"
   assert.equal(out, "Hola, claro.");
   assert.deepEqual(body.messages.map((m) => m.role), ["system", "user", "assistant", "user"]);
   assert.match(body.messages[0].content, /SOLO estos datos/);
+});
+test("conversador Groq: el perfil vinculado solo aporta nombre y tono", async () => {
+  let body: { messages: { role: string; content: string }[] } = { messages: [] };
+  const fetchImpl = (async (_u: unknown, init: RequestInit) => { body = JSON.parse(init.body as string); return groqReply("Hola"); }) as typeof fetch;
+  const converse = createGroqConverser({ apiKey: "k", model: "m", fetchImpl });
+  await converse([{ role: "user", content: "hola" }], "es", { name: "Camila", tone: "directo" });
+  assert.match(body.messages[0].content, /se llama Camila/);
+  assert.match(body.messages[0].content, /Tono preferido/);
+  assert.doesNotMatch(body.messages[0].content, /gastos de Camila|tareas de Camila/);
 });
 test("conversador Groq: error HTTP → null", async () => {
   const converse = createGroqConverser({ apiKey: "k", model: "m", fetchImpl: (async () => jsonRes({}, 500)) as typeof fetch });
@@ -55,14 +64,19 @@ test("Telegram: teclado en filas de dos y envío", async () => {
 });
 test("composición: lee el entorno y deja piezas en null si faltan", () => {
   const empty = createDeps({});
-  assert.equal(empty.store, null); assert.equal(empty.history, null); assert.equal(empty.agent, null); assert.equal(empty.isAllowed(1), false);
+  assert.equal(empty.store, null); assert.equal(empty.history, null); assert.equal(empty.links, null); assert.equal(empty.agent, null); assert.equal(empty.isAllowed(1), false);
   const full = createDeps({ UPSTASH_REDIS_REST_URL: "u", UPSTASH_REDIS_REST_TOKEN: "t", GROQ_API_KEY: "g", TELEGRAM_ALLOWED_CHAT_IDS: " 1, 2 " });
-  assert.ok(full.store && full.history && full.agent && full.answerer);
+  assert.ok(full.store && full.history && full.links && full.agent && full.answerer);
   assert.equal(full.isAllowed(2), true); assert.equal(full.isAllowed(3), false);
 });
 test("composición del cron: null sin secretos y completo con ellos", () => {
   assert.equal(createDigestDeps({}), null);
   assert.ok(createDigestDeps({ UPSTASH_REDIS_REST_URL: "u", UPSTASH_REDIS_REST_TOKEN: "t", TELEGRAM_BOT_TOKEN: "T" }));
+});
+test("composición del chat web: sin vínculo no hay almacén de perfil", () => {
+  assert.equal(createChatDeps({}).links, null);
+  const full = createChatDeps({ UPSTASH_REDIS_REST_URL: "u", UPSTASH_REDIS_REST_TOKEN: "t" });
+  assert.ok(full.links && full.users);
 });
 test("agente Groq: envía el historial y el tono al prompt", async () => {
   let body: { messages: { role: string; content: string }[] } = { messages: [] };

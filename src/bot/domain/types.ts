@@ -60,6 +60,8 @@ export type Action =
   | { action: "undo" }
   | { action: "my_profile" }
   | { action: "pricing" }
+  | { action: "link_start" }
+  | { action: "unlink_all" }
   | { action: "guide"; key: GuideKey }
   | { action: "faq" }
   | { action: "unsupported" };

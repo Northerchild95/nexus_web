@@ -27,8 +27,8 @@ export default function Features() {
               {f.ui}
             </div>
             <div>
-              <h3 className="text-3xl font-bold tracking-tight">{t(`${f.id}.title`)}</h3>
-              <p className="mt-3 text-lg leading-7 text-muted">{t(`${f.id}.lead`)}</p>
+              <h3 className="text-heading font-bold">{t(`${f.id}.title`)}</h3>
+              <p className="mt-3 text-body text-muted">{t(`${f.id}.lead`)}</p>
               <ul className="mt-6 divide-y divide-border border-y border-border">
                 {POINTS.map((p) => (
                   <li key={p} className="py-3.5 leading-6">{t(`${f.id}.${p}`)}</li>

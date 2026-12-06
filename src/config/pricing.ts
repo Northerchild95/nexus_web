@@ -10,6 +10,7 @@ export type PricingPlan = {
   price: number | null; // null = pendiente de definir
   period: PricingPeriod;
   features: Record<PricingLocale, string[]>;
+  highlight?: boolean; // un solo plan destacado en la landing
 };
 
 export const PRICING: {
@@ -36,6 +37,7 @@ export const PRICING: {
       name: { es: "Pro", en: "Pro" },
       price: 29000,
       period: "month",
+      highlight: true,
       features: {
         es: ["Modo foco con sonidos", "Hábitos con rachas", "Gastos por categoría", "Resumen semanal"],
         en: ["Focus mode with sounds", "Habit streaks", "Spending by category", "Weekly summary"],

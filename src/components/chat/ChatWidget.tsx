@@ -2,18 +2,25 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/config/chat";
+import { buttonStyles } from "@/components/ui/button";
 
 export type ChatLabels = {
   open: string; close: string; title: string; greeting: string; suggestions: string;
   placeholder: string; send: string; reset: string; thinking: string; error: string; rateLimited: string;
+  linkTitle: string; linkPlaceholder: string; linkButton: string; linkError: string; linked: string; unlink: string;
 };
 
-const bubble = "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-5";
+const bubble = "max-w-[85%] rounded-2xl px-4 py-2.5 text-label";
 
 export default function ChatWidget({ locale, labels, suggestions }: { locale: string; labels: ChatLabels; suggestions: string[] }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
-  const { messages, pending, send, reset } = useChat(locale, { error: labels.error, rateLimited: labels.rateLimited });
+  const [code, setCode] = useState("");
+  const [linkError, setLinkError] = useState(false);
+  const [showLink, setShowLink] = useState(false);
+  const { messages, pending, send, reset, linkedName, link, unlink } = useChat(locale, {
+    error: labels.error, rateLimited: labels.rateLimited, linked: labels.linked,
+  });
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -36,18 +43,43 @@ export default function ChatWidget({ locale, labels, suggestions }: { locale: st
     void send(text);
   };
 
+  const submitLink = async (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLinkError(false);
+    if (await link(code.trim())) {
+      setCode("");
+      setShowLink(false);
+    } else {
+      setLinkError(true);
+    }
+  };
+
   return (
     <>
       {open && (
         <div role="dialog" aria-label={labels.title}
           className="fixed inset-x-4 bottom-24 z-40 flex max-h-[min(70vh,540px)] flex-col overflow-hidden rounded-4xl border border-border bg-card shadow-lift motion-safe:animate-[chat-in_0.2s_ease-out] sm:inset-x-auto sm:right-5 sm:w-[380px]">
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
             <p className="font-bold">{labels.title}</p>
-            {messages.length > 0 && (
-              <button type="button" onClick={reset} className="rounded-full px-3 py-1 text-sm font-semibold text-brand-700 hover:bg-surfaceStrong">
-                {labels.reset}
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-1">
+              {linkedName ? (
+                <>
+                  <span className="text-label text-muted">{linkedName}</span>
+                  <button type="button" onClick={() => void unlink()} className={buttonStyles("ghost")}>
+                    {labels.unlink}
+                  </button>
+                </>
+              ) : (
+                <button type="button" aria-expanded={showLink} onClick={() => setShowLink((o) => !o)} className={buttonStyles("ghost")}>
+                  {labels.linkTitle}
+                </button>
+              )}
+              {messages.length > 0 && (
+                <button type="button" onClick={reset} className={buttonStyles("ghost")}>
+                  {labels.reset}
+                </button>
+              )}
+            </div>
           </div>
 
           <div ref={list} role="log" aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
@@ -56,7 +88,7 @@ export default function ChatWidget({ locale, labels, suggestions }: { locale: st
               <div role="group" aria-label={labels.suggestions} className="flex flex-wrap gap-2 pt-1">
                 {suggestions.map((s) => (
                   <button key={s} type="button" onClick={() => void send(s)}
-                    className="rounded-full border border-border px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-surfaceStrong">
+                    className={buttonStyles("secondary")}>
                     {s}
                   </button>
                 ))}
@@ -68,12 +100,28 @@ export default function ChatWidget({ locale, labels, suggestions }: { locale: st
             {pending && <p className={`${bubble} bg-surfaceStrong text-muted`}>{labels.thinking}</p>}
           </div>
 
+          {showLink && !linkedName && (
+            <form onSubmit={submitLink} className="border-t border-border px-3 py-2">
+              <label htmlFor="nexus-link-code" className="sr-only">{labels.linkPlaceholder}</label>
+              <div className="flex gap-2">
+                <input id="nexus-link-code" value={code} onChange={(e) => setCode(e.target.value)}
+                  inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                  placeholder={labels.linkPlaceholder}
+                  className="min-h-11 min-w-0 flex-1 rounded-control bg-surfaceStrong px-3 text-label" />
+                <button type="submit" disabled={code.length !== 6} className={`${buttonStyles("primary")} disabled:opacity-50`}>
+                  {labels.linkButton}
+                </button>
+              </div>
+              {linkError && <p role="alert" className="mt-2 text-label text-danger">{labels.linkError}</p>}
+            </form>
+          )}
+
           <form onSubmit={submit} className="flex gap-2 border-t border-border p-3">
             <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={CHAT_MAX_LENGTH}
               placeholder={labels.placeholder} aria-label={labels.placeholder}
-              className="min-w-0 flex-1 rounded-full bg-surfaceStrong px-4 py-2.5 text-sm placeholder:text-muted" />
+              className="min-h-11 min-w-0 flex-1 rounded-full bg-surfaceStrong px-4 text-label placeholder:text-muted" />
             <button type="submit" disabled={pending || !draft.trim()}
-              className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+              className={`${buttonStyles("primary")} disabled:opacity-50`}>
               {labels.send}
             </button>
           </form>

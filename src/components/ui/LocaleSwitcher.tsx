@@ -18,7 +18,7 @@ export default function LocaleSwitcher() {
           lang={l}
           aria-current={l === locale ? "true" : undefined}
           onClick={() => router.replace(pathname, { locale: l })}
-          className="rounded-full px-3 py-1 text-sm font-semibold text-muted aria-[current=true]:bg-brand-600 aria-[current=true]:text-white"
+          className="inline-flex min-h-11 items-center rounded-full px-3 text-label font-semibold text-muted aria-[current=true]:bg-brand-600 aria-[current=true]:text-white"
         >
           {t(l)}
         </button>

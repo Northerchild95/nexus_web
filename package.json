@@ -11,6 +11,7 @@
     "bot:webhook": "node --env-file=.env.local scripts/set-webhook.mjs",
     "format": "prettier --write .",
     "test": "tsx --test \"src/**/*.test.ts\"",
+    "check:contrast": "tsx --test src/lib/contrast.test.ts",
     "newsletter:send": "tsx --env-file=.env.local scripts/newsletter-send.ts"
   },
   "dependencies": {

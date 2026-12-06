@@ -23,6 +23,9 @@ export function parseCommand(text: string): Action | null {
     return { action: "pricing" };
   }
 
+  if (/^\/?(?:vincular|link|enlazar|conectar)\b/i.test(t)) return { action: "link_start" };
+  if (/^\/?(?:desvincular|unlink|desenlazar)\b/i.test(t)) return { action: "unlink_all" };
+
   // Guías paso a paso: «cómo funciona el modo foco», «más sobre gastos», «guía de tareas»...
   const guideMatch = t.match(/^\/?(?:gu[ií]a|m[aá]s(?: info| informaci[oó]n)?|detalles?|explica(?:me)?|c[oó]mo funciona(?:n)?|c[oó]mo creo|c[oó]mo registro|c[oó]mo se usa(?:n)?)\s+(?:sobre\s+|de\s+|del\s+|la\s+|el\s+)?(.+)$/i);
   if (guideMatch) {

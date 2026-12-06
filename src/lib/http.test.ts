@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { clientIp, isSameOrigin } from "./http";
-import { postChat, toHistory } from "./chatClient";
+import { deleteLink, postChat, postLink, toHistory } from "./chatClient";
 
 test("origen: solo el mismo host", () => {
   assert.equal(isSameOrigin("https://nexus.app", "nexus.app"), true);
@@ -37,4 +37,15 @@ test("cliente del chat: éxito, 429, error HTTP y red caída", async () => {
   assert.deepEqual(await postChat([{ role: "user", content: "hola" }], "es", res({}, 500)), { ok: false, reason: "error" });
   assert.deepEqual(await postChat([{ role: "user", content: "hola" }], "es", res({ nada: 1 })), { ok: false, reason: "error" });
   assert.deepEqual(await postChat([{ role: "user", content: "hola" }], "es", (async () => { throw new Error("red"); }) as typeof fetch), { ok: false, reason: "error" });
+});
+test("cliente de vínculo: código canjeado, inválido y desvinculado", async () => {
+  const res = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+  let sent: unknown;
+  const fetchImpl = (async (_u: unknown, init: RequestInit) => { sent = JSON.parse(init.body as string); return new Response(JSON.stringify({ ok: true, name: "Camila" })); }) as typeof fetch;
+  assert.deepEqual(await postLink("123456", fetchImpl), { ok: true, name: "Camila" });
+  assert.deepEqual(sent, { code: "123456" });
+  assert.deepEqual(await postLink("000000", res({}, 400)), { ok: false, reason: "invalid" });
+  assert.deepEqual(await postLink("123456", res({}, 429)), { ok: false, reason: "rate_limited" });
+  assert.equal(await deleteLink(res({ ok: true })), true);
+  assert.equal(await deleteLink((async () => { throw new Error("red"); }) as typeof fetch), false);
 });

@@ -1,13 +1,14 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import { postChat, toHistory } from "@/lib/chatClient";
+import { deleteLink, postChat, postLink, toHistory } from "@/lib/chatClient";
 
 export type ChatMessage = { id: number; role: "user" | "bot"; text: string; error?: boolean };
 
 /** Estado del chat: mensajes con memoria (se envía el historial reciente), errores traducidos y reinicio. */
-export function useChat(locale: string, labels: { error: string; rateLimited: string }) {
+export function useChat(locale: string, labels: { error: string; rateLimited: string; linked: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [pending, setPending] = useState(false);
+  const [linkedName, setLinkedName] = useState<string | null>(null);
   const current = useRef<ChatMessage[]>([]); // copia síncrona para armar el historial sin depender del render
   const nextId = useRef(1);
   const epoch = useRef(0); // invalida respuestas que llegan después de reiniciar la conversación
@@ -40,5 +41,21 @@ export function useChat(locale: string, labels: { error: string; rateLimited: st
     setPending(false);
   }, []);
 
-  return { messages, pending, send, reset };
+  const link = useCallback(
+    async (code: string) => {
+      const result = await postLink(code);
+      if (!result.ok) return false;
+      setLinkedName(result.name ?? labels.linked);
+      return true;
+    },
+    [labels.linked],
+  );
+
+  const unlink = useCallback(async () => {
+    const ok = await deleteLink();
+    if (ok) setLinkedName(null);
+    return ok;
+  }, []);
+
+  return { messages, pending, send, reset, linkedName, link, unlink };
 }

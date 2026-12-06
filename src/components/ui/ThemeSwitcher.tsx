@@ -7,7 +7,7 @@ export default function ThemeSwitcher() {
   const t = useTranslations("ThemeSwitcher");
   const { resolvedTheme, setTheme } = useTheme();
   const hydrated = useIsClient();
-  const box = "grid h-10 w-10 place-items-center rounded-full bg-card shadow-card";
+  const box = "grid h-11 w-11 place-items-center rounded-full bg-card shadow-card";
 
   // El tema real solo se conoce en el cliente: evitamos un icono/etiqueta incorrectos al hidratar.
   if (!hydrated) return <span className={box} aria-hidden />;

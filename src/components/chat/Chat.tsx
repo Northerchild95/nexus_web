@@ -14,6 +14,7 @@ export default function Chat() {
       labels={{
         open: t("open"), close: t("close"), title: t("title"), greeting: t("greeting"), suggestions: t("suggestions"),
         placeholder: t("placeholder"), send: t("send"), reset: t("reset"), thinking: t("thinking"), error: t("error"), rateLimited: t("rateLimited"),
+        linkTitle: t("linkTitle"), linkPlaceholder: t("linkPlaceholder"), linkButton: t("linkButton"), linkError: t("linkError"), linked: t("linked"), unlink: t("unlink"),
       }}
     />
   );

@@ -142,6 +142,11 @@ export function execute(a: Action, d: UserData, loc: BotLocale, today: string): 
     }
     case "pricing":
       return { changed: false, text: pricingSummary(loc) };
+    // El caso de uso sustituye estos textos por el resultado real de la operación de vínculo.
+    case "link_start":
+      return { changed: false, text: T("Generando código…", "Generating code…") };
+    case "unlink_all":
+      return { changed: false, text: T("Desvinculando…", "Unlinking…") };
     case "guide":
       return { changed: false, text: GUIDES[a.key].body[loc] };
     case "my_profile": {

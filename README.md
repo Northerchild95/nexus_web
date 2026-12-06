@@ -50,9 +50,15 @@ Para chats autorizados (`TELEGRAM_ALLOWED_CHAT_IDS`) y con Upstash configurado:
 - Resúmenes proactivos: en un chat autorizado, `resumen diario` o `resumen semanal` los activa y `resumen off` los desactiva. La zona se ajusta con `zona America/Bogota` (cualquier zona IANA). `vercel.json` llama a `/api/cron/digest` a las 13:00 UTC (08:00 Colombia); la ruta exige `Authorization: Bearer $CRON_SECRET`. El texto es determinista (sin IA), usa el idioma del perfil, destaca las tareas que vencen hoy y se salta perfiles sin datos. Una marca `SET ... NX EX 3600` evita duplicados si el cron se ejecuta dos veces; si Telegram falla, se libera para reintentar. El plan Hobby de Vercel permite 1 cron al día. Para probarlo: `curl -H "Authorization: Bearer $CRON_SECRET" https://TU-DOMINIO/api/cron/digest`.
 - Todavía no hay recordatorios puntuales (necesitan tareas programadas) ni conexión con la app móvil.
 
+## Vínculo web ↔ Telegram
+
+En el chat de Telegram, `/vincular` entrega un código de 6 dígitos (caduca en 10 min, un solo uso, guardado en `nexus:link:<code>`). En la web, el botón **Vincular** del chat lo canjea en `POST /api/chat/link`: se crea una cookie `HttpOnly` con un id de visitante y se guarda `nexus:visitor:<id> → chatId` (con índice inverso `nexus:chatlinks:<chatId>`). `DELETE /api/chat/link` y `/desvincular` rompen el vínculo.
+
+**Alcance deliberado:** el chat web solo recibe nombre, idioma y tono del perfil para personalizar las respuestas de IA. **Nunca** lee gastos, tareas ni hábitos. Sin vínculo, el chat web sigue siendo anónimo. La relación se documenta también en la sección de Privacidad (es/en).
+
 ## Precio (fuente única)
 
-Toda la información de precios vive en `src/config/pricing.ts`. Hay **tres planes de ejemplo** (Gratis/Free, Pro y Life) con precios en COP, creados solo para aprender el flujo. El bot (`/precio`, «¿cuánto cuesta?» y el botón "Precio") y la FAQ de la landing leen la misma configuración a través de `src/lib/pricing.ts`, así que nunca se contradicen. Para cambiarlos: edita `price`, `period`, `features` y `currency` en ese archivo y redespliega; no hay que tocar ni los mensajes ni el bot. Si todos los planes vuelven a tener `price: null`, se muestra automáticamente el texto pendiente de `PRICING.pending`.
+Toda la información de precios vive en `src/config/pricing.ts`. Hay **tres planes de ejemplo** (Gratis/Free, Pro y Life) con precios en COP, creados solo para aprender el flujo. El bot (`/precio`, «¿cuánto cuesta?» y el botón "Precio"), la FAQ y la sección `Pricing` de la landing (`src/components/sections/Pricing.tsx`, con los tres planes y `highlight` para destacar Pro) leen la misma configuración a través de `src/lib/pricing.ts`, así que nunca se contradicen. La maqueta de chat del bot también usa `pricingSummary()` en lugar de un texto fijo. Para cambiarlos: edita `price`, `period`, `features` y `currency` en ese archivo y redespliega; no hay que tocar ni los mensajes ni el bot. Si todos los planes vuelven a tener `price: null`, se muestra automáticamente el texto pendiente de `PRICING.pending`.
 
 ## Arquitectura y pruebas
 Capas del bot (`src/bot/`), con dependencias que apuntan hacia adentro:

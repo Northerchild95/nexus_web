@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CHAT_MAX_ASSISTANT_LENGTH, CHAT_MAX_LENGTH, CHAT_MAX_TURNS, type ChatTurn } from "../../config/chat";
 import { handleChat, parseTurns } from "./chat";
-import type { ChatDeps, Converser } from "./ports";
+import type { ChatDeps, Converser, LinkStore, UserStore } from "./ports";
+import { emptyUserData } from "../domain/types";
 
 const allow = { allow: async () => true };
 const deny = { allow: async () => false };
 const user = (content: string): ChatTurn => ({ role: "user", content });
 const bot = (content: string): ChatTurn => ({ role: "assistant", content });
 const input = (messages: unknown, locale: unknown = "es") => ({ messages, locale, ip: "1.1.1.1" });
-const deps = (over: Partial<ChatDeps> = {}): ChatDeps => ({ converser: null, limiter: allow, ...over });
+const deps = (over: Partial<ChatDeps> = {}): ChatDeps => ({ converser: null, limiter: allow, links: null, users: null, ...over });
 const reply = (r: unknown) => (r as { reply: string }).reply;
 
 test("parseTurns: valida roles, textos y que termine en el usuario", () => {
@@ -76,4 +77,23 @@ test("si la IA falla o no existe, cae a la FAQ y luego al texto por defecto", as
 test("detecta el idioma del último mensaje", async () => {
   assert.match(reply(await handleChat(input([user("what's the price")], "es"), deps())), /Available plans/);
   assert.match(reply(await handleChat(input([user("xyzzy qwerty")], "en"), deps())), /suggestion/);
+});
+test("el vínculo aporta solo nombre, idioma y tono al conversador", async () => {
+  let seen: unknown;
+  const converser: Converser = async (_h, _l, profile) => { seen = profile; return "Hola"; };
+  const links = {
+    issue: async () => true, claim: async () => 7, bind: async () => {}, get: async () => 7,
+    unbind: async () => {}, unbindChat: async () => {},
+  } satisfies LinkStore;
+  const users = {
+    load: async () => ({ ...emptyUserData(), profile: { name: "Camila", tone: "cercano" as const, locale: "es" as const } }),
+    save: async () => {},
+  } satisfies UserStore;
+
+  await handleChat({ ...input([user("hola")]), visitorId: "visitante" }, deps({ converser, links, users }));
+  assert.deepEqual(seen, { name: "Camila", tone: "cercano", locale: "es" });
+
+  seen = undefined;
+  await handleChat(input([user("hola")]), deps({ converser }));
+  assert.equal(seen, undefined); // sin vínculo, el chat web sigue anónimo
 });

@@ -28,6 +28,10 @@ test("valida tono y deshacer", () => {
   assert.equal(validateAction({ action: "set_tone", tone: "gruñón" }), null);
   assert.deepEqual(validateAction({ action: "undo" }), { action: "undo" });
 });
+test("valida el vínculo con Telegram", () => {
+  assert.deepEqual(validateAction({ action: "link_start" }), { action: "link_start" });
+  assert.deepEqual(validateAction({ action: "unlink_all" }), { action: "unlink_all" });
+});
 test("valida la guía solicitada", () => {
   assert.deepEqual(validateAction({ action: "guide", key: "focus" }), { action: "guide", key: "focus" });
   assert.equal(validateAction({ action: "guide", key: "imaginaria" }), null);

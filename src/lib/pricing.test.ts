@@ -14,6 +14,15 @@ test("tres planes publicados en ambos idiomas", () => {
   assert.match(pricingSummary("en"), /Free/);
 });
 
+test("todos los planes tienen textos en ambos idiomas y solo uno destacado", () => {
+  for (const p of PRICING.plans) {
+    for (const loc of ["es", "en"] as const) {
+      assert.ok(p.name[loc].trim(), p.id);
+      assert.ok(p.features[loc].length > 0, `${p.id}/${loc} sin funciones`);
+    }
+  }
+  assert.equal(PRICING.plans.filter((p) => p.highlight).length, 1);
+});
 test("formatea la moneda configurada", () => {
   assert.match(formatPrice(29000, "es"), /29\.000/);
   assert.match(formatPrice(59000, "en"), /59\.000/);
