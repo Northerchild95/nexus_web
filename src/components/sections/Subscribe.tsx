@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import SubscribeForm from "@/components/newsletter/SubscribeForm";
 import SectionHeader from "@/components/ui/SectionHeader";
+import Reveal from "@/components/ui/Reveal";
 import { subscribeEnabled } from "@/config/subscribe";
 
 export default function Subscribe() {
@@ -10,7 +11,7 @@ export default function Subscribe() {
   return (
     <section id="subscribe" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />
-      <div className="relative mt-10">
+      <Reveal className="relative mt-10" delay={60}>
         <SubscribeForm
           locale={locale}
           labels={{
@@ -18,7 +19,7 @@ export default function Subscribe() {
             success: t("success"), invalid: t("invalid"), rateLimited: t("rateLimited"), unavailable: t("unavailable"),
           }}
         />
-      </div>
+      </Reveal>
     </section>
   );
 }

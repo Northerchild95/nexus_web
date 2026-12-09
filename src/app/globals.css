@@ -15,6 +15,9 @@
   --success: 22 163 74; --danger: 220 38 38; --warning: 217 119 6;
   --shadow-card: 0 10px 30px rgba(16, 32, 58, 0.08);
   --shadow-lift: 0 14px 36px rgba(29, 78, 216, 0.14);
+  /* Movimiento: espejo de src/config/motion.ts para usarlo desde CSS y utilidades. */
+  --motion-fast: 150ms; --motion-normal: 250ms; --motion-slow: 400ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Modo oscuro: azul muy oscuro (#0b1220) con el azul de marca más luminoso. */
@@ -41,6 +44,15 @@ body { color: rgb(var(--ink)); -webkit-font-smoothing: antialiased; }
 }
 .float { animation: float 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+
+/* Entrada del Hero: CSS puro, así también funciona sin JS; el retardo se pone en línea. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise var(--motion-slow) var(--motion-ease) both; }
+}
 
 :focus-visible { outline: 3px solid rgb(var(--ring)); outline-offset: 3px; }
 

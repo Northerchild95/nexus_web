@@ -12,15 +12,15 @@ export default function Hero() {
       <div aria-hidden className="float absolute -left-10 top-24 h-40 w-40 rounded-4xl bg-accent-aqua" style={rot(-12)} />
       <div aria-hidden className="float absolute -right-8 bottom-28 h-52 w-52 rounded-full bg-accent-rose" />
       <div aria-hidden className="float absolute bottom-20 left-[18%] h-20 w-20 rounded-3xl bg-accent-mint" style={rot(16)} />
-      <p className="relative mb-6 rounded-full bg-card px-4 py-1.5 text-label font-semibold text-brand-700 shadow-card">
+      <p className="rise relative mb-6 rounded-full bg-card px-4 py-1.5 text-label font-semibold text-brand-700 shadow-card">
         {t("badge")}
       </p>
-      <h1 className="relative max-w-3xl text-display font-bold">
+      <h1 className="rise relative max-w-3xl text-display font-bold" style={{ animationDelay: "60ms" }}>
         {t("title")}
       </h1>
-      <p className="relative mt-6 max-w-xl text-body text-muted">{t("subtitle")}</p>
+      <p className="rise relative mt-6 max-w-xl text-body text-muted" style={{ animationDelay: "120ms" }}>{t("subtitle")}</p>
       {subscribeEnabled && (
-        <a href="#subscribe" className={`relative mt-8 ${buttonStyles("primary", "lg")}`}>
+        <a href="#subscribe" className={`rise relative mt-8 ${buttonStyles("primary", "lg")}`} style={{ animationDelay: "180ms" }}>
           {t("notify")}
         </a>
       )}

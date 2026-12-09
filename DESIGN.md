@@ -56,6 +56,26 @@ import { buttonStyles } from "@/components/ui/button";
 - Los textos viven en `src/messages/*.json` con las mismas claves en es/en.
 - El precio vive en `src/config/pricing.ts`; nada de cifras en los mensajes.
 
+## Movimiento
+
+Fuente única: `src/config/motion.ts` (TypeScript) y sus espejos `--motion-*` en `src/app/globals.css` (CSS). No escribas duraciones ni curvas sueltas.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `duration.fast` | 150 ms | hovers, cambios de estado pequeños |
+| `duration.normal` | 250 ms | chat, tooltips, acordeones rápidos |
+| `duration.slow` | 400 ms | entradas de sección y acordeón de la FAQ |
+| `ease` | `cubic-bezier(0.22, 1, 0.36, 1)` | curva por defecto |
+| `stagger` | 60 ms | separación entre elementos hermanos |
+| `offset` | 12 px | desplazamiento vertical de entrada |
+
+- **Solo `transform` y `opacity`.** Nunca animes `height`, `top`, `width` ni `filter` en elementos grandes.
+- **`prefers-reduced-motion` manda.** `Reveal`, `float`, `rise`, el timeline GSAP y Lenis se desactivan o no arrancan. `motion-safe:`/`motion-reduce:` en Tailwind para utilidades.
+- **Sin JS, todo visible.** El HTML del servidor nunca se oculta; `Reveal` oculta solo tras montar y únicamente bloques bajo el pliegue; `World` cae a lista vertical (`.world-fallback`) y el `<noscript>` del layout fuerza su visibilidad.
+- **Entradas:** usa `Reveal` (`src/components/ui/Reveal.tsx`) para secciones y tarjetas; el Hero usa `.rise` con retardos en línea; `World` y la FAQ conservan su propia animación.
+- **Nunca por encima del pliegue inicial:** si un bloque ya se ve al cargar, no se oculta (evita parpadeo y protege el LCP).
+- **El foco visible no se anima ni se difumina.** Las transiciones no deben retrasar la respuesta al teclado.
+
 ## Verificación
 
 - `npm test` incluye el test de contraste (AA en ambos temas) y la paridad es/en.

@@ -25,9 +25,9 @@ export default function World({ items }: { items: SceneItem[] }) {
   useWorldTimeline({ stage, camera, world, positions, enabled: animate });
 
   if (!animate) {
-    // SSR, móvil y reduced-motion: lista vertical (invisible solo hasta hidratar, sin salto de layout)
+    // SSR, móvil y reduced-motion: lista vertical siempre visible (también sin JS).
     return (
-      <div className={`flex flex-col gap-10 px-4 py-16 ${hydrated ? "" : "opacity-0"}`}>
+      <div className="world-fallback flex flex-col gap-10 px-4 py-16">
         {items.map((i) => <Scene key={i.id} item={i} flow />)}
       </div>
     );

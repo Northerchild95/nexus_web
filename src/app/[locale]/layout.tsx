@@ -53,6 +53,10 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale} className={jakarta.variable} suppressHydrationWarning>
       <body className="font-sans">
+        <noscript>
+          {/* Sin JS las escenas caen a lista vertical: se fuerza su visibilidad por si una regla futura la ocultara. */}
+          <style>{`.world-fallback{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         <a href="#main" className="sr-only rounded-full bg-brand-600 px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]">
           {a11y("skip")}
         </a>

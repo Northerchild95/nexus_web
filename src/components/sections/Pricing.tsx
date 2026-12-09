@@ -5,6 +5,8 @@ import { telegramChannel } from "@/config/contact";
 import { linkAttrs } from "@/lib/contact";
 import { formatPrice } from "@/lib/pricing";
 import { buttonStyles } from "@/components/ui/button";
+import Reveal from "@/components/ui/Reveal";
+import { MOTION } from "@/config/motion";
 
 /** Los planes salen de la misma configuración que el bot (/precio) y la FAQ. */
 export default function Pricing() {
@@ -14,21 +16,21 @@ export default function Pricing() {
   return (
     <section id="pricing" className="scroll-mt-24 border-y border-border bg-surfaceSoft">
       <div className="mx-auto max-w-6xl px-6 py-24">
-        <div className="max-w-2xl">
+        <Reveal className="max-w-2xl">
           <h2 className="text-heading font-bold">{t("title")}</h2>
           <p className="mt-4 text-body text-muted">{t("lead")}</p>
-        </div>
+        </Reveal>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {PRICING.plans.map((plan) => {
+          {PRICING.plans.map((plan, i) => {
             const featured = plan.highlight === true;
             return (
-              <article
-                key={plan.id}
-                className={`flex flex-col rounded-panel border bg-card p-6 shadow-card ${
-                  featured ? "border-brand-600 ring-1 ring-brand-600" : "border-border"
-                }`}
-              >
+              <Reveal key={plan.id} delay={i * MOTION.stagger} className="h-full">
+                <article
+                  className={`flex h-full flex-col rounded-panel border bg-card p-6 shadow-card ${
+                    featured ? "border-brand-600 ring-1 ring-brand-600" : "border-border"
+                  }`}
+                >
                 {featured && (
                   <p className="mb-4 inline-flex w-fit rounded-full bg-brand-600 px-3 py-1 text-label font-semibold text-white">
                     {t("popular")}
@@ -59,7 +61,8 @@ export default function Pricing() {
                     {t("soon")}
                   </span>
                 )}
-              </article>
+                </article>
+              </Reveal>
             );
           })}
         </div>

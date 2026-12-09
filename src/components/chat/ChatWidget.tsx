@@ -58,7 +58,7 @@ export default function ChatWidget({ locale, labels, suggestions }: { locale: st
     <>
       {open && (
         <div role="dialog" aria-label={labels.title}
-          className="fixed inset-x-4 bottom-24 z-40 flex max-h-[min(70vh,540px)] flex-col overflow-hidden rounded-4xl border border-border bg-card shadow-lift motion-safe:animate-[chat-in_0.2s_ease-out] sm:inset-x-auto sm:right-5 sm:w-[380px]">
+          className="fixed inset-x-4 bottom-24 z-40 flex max-h-[min(70vh,540px)] flex-col overflow-hidden rounded-4xl border border-border bg-card shadow-lift motion-safe:animate-[chat-in_var(--motion-normal)_var(--motion-ease)] sm:inset-x-auto sm:right-5 sm:w-[380px]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
             <p className="font-bold">{labels.title}</p>
             <div className="flex flex-wrap items-center gap-1">

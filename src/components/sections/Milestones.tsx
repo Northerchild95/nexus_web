@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import SectionHeader from "@/components/ui/SectionHeader";
+import Reveal from "@/components/ui/Reveal";
 
 type Status = "done" | "now" | "next";
 const ITEMS: { id: "base" | "landing" | "bot" | "beta" | "launch"; status: Status }[] = [
@@ -25,13 +26,15 @@ export default function Milestones() {
         {ITEMS.map((m) => (
           <li key={m.id} className="relative pb-10 last:pb-0">
             <span aria-hidden className={`absolute -left-[41px] top-1.5 h-4 w-4 rounded-full ${DOT[m.status]}`} />
-            <div className="flex flex-wrap items-center gap-3">
-              <h3 className="text-xl font-bold">{t(`${m.id}.title`)}</h3>
-              <span className="rounded-full bg-surfaceStrong px-3 py-0.5 text-xs font-semibold text-muted">
-                {t(`status.${m.status}`)}
-              </span>
-            </div>
-            <p className="mt-1.5 leading-6 text-muted">{t(`${m.id}.text`)}</p>
+            <Reveal>
+              <div className="flex flex-wrap items-center gap-3">
+                <h3 className="text-xl font-bold">{t(`${m.id}.title`)}</h3>
+                <span className="rounded-full bg-surfaceStrong px-3 py-0.5 text-xs font-semibold text-muted">
+                  {t(`status.${m.status}`)}
+                </span>
+              </div>
+              <p className="mt-1.5 leading-6 text-muted">{t(`${m.id}.text`)}</p>
+            </Reveal>
           </li>
         ))}
       </ol>
