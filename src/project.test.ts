@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 test("package.json y los mensajes son JSON válido y terminan en salto de línea real", () => {
@@ -12,4 +12,10 @@ test("package.json y los mensajes son JSON válido y terminan en salto de línea
 test("el script newsletter:send existe", () => {
   const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts;
   assert.match(scripts["newsletter:send"], /newsletter-send\.ts/);
+});
+test("el lint usa oxlint y dejó atrás ESLint", () => {
+  const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts;
+  assert.match(scripts.lint, /^oxlint/);
+  assert.ok(existsSync(".oxlintrc.json"), "falta .oxlintrc.json");
+  assert.ok(!existsSync(".eslintrc.json"), "quedó la configuración de ESLint");
 });

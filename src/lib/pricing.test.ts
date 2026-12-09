@@ -24,8 +24,8 @@ test("todos los planes tienen textos en ambos idiomas y solo uno destacado", () 
   assert.equal(PRICING.plans.filter((p) => p.highlight).length, 1);
 });
 test("formatea la moneda configurada", () => {
-  assert.match(formatPrice(29000, "es"), /29\.000/);
-  assert.match(formatPrice(59000, "en"), /59\.000/);
+  assert.match(formatPrice(29000), /29\.000/);
+  assert.match(formatPrice(59000), /59\.000/);
 });
 
 test("si se vacían los precios, vuelve el texto pendiente", () => {

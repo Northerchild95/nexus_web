@@ -19,6 +19,7 @@ export default function Reveal({ children, className = "", delay = 0 }: {
 
   useEffect(() => {
     if (reduced) {
+      // oxlint-disable-next-line react/set-state-in-effect -- depende del DOM tras montar, no del render
       setHidden(false);
       return;
     }

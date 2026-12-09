@@ -4,6 +4,9 @@ import { visibleSections } from "@/config/sections";
 import { subscribeEnabled } from "@/config/subscribe";
 import { linkAttrs } from "@/lib/contact";
 
+// El año se calcula una vez por proceso; dentro del render `new Date()` es una función impura.
+const YEAR = new Date().getFullYear();
+
 export default function Footer() {
   const t = useTranslations("Footer");
   const nav = useTranslations("Nav");
@@ -47,7 +50,7 @@ export default function Footer() {
         )}
       </div>
       <div className="mx-auto mt-14 flex max-w-6xl flex-wrap justify-between gap-2 border-t border-border pt-6 text-sm text-muted">
-        <p>{t("copyright", { year: String(new Date().getFullYear()) })}</p>
+        <p>{t("copyright", { year: String(YEAR) })}</p>
         <p>{t("note")}</p>
       </div>
     </footer>

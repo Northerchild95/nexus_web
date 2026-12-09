@@ -78,6 +78,7 @@ Fuente única: `src/config/motion.ts` (TypeScript) y sus espejos `--motion-*` en
 
 ## Verificación
 
+- `npm run lint` ejecuta Oxlint (`.oxlintrc.json`, equivalente a `next/core-web-vitals`): Next, React, hooks y a11y.
 - `npm test` incluye el test de contraste (AA en ambos temas) y la paridad es/en.
 - `npm run check:contrast` ejecuta solo ese test.
 - Con el skill `browser`: revisar `/es` y `/en`, claro y oscuro, a 1440 px y 375 px; `console` sin errores; `lighthouse` para accesibilidad/SEO.

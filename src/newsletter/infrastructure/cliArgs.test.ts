@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseArgs } from "./cliArgs";
 
-const ok = (argv: string[]) => { const r = parseArgs(argv); assert.ok(r.ok, JSON.stringify(r)); return (r as { args: ReturnType<typeof parseArgs> extends infer T ? never : never } & { args: Record<string, unknown> }).args; };
+const ok = (argv: string[]) => { const r = parseArgs(argv); assert.ok(r.ok, JSON.stringify(r)); return r.args as Record<string, unknown>; };
 const err = (argv: string[]) => { const r = parseArgs(argv); assert.equal(r.ok, false); return (r as { error: string }).error; };
 const base = ["--campaign", "launch", "--site", "https://nexus.app"];
 

@@ -53,7 +53,7 @@ export async function sendDigests(deps: DigestDeps, now: Date = new Date()): Pro
       try {
         await deps.sender(chatId, text);
         report.sent++;
-      } catch (e) {
+      } catch {
         await deps.claims.release(chatId, day);
         report.failed++;
       }

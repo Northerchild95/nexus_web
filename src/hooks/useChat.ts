@@ -31,7 +31,6 @@ export function useChat(locale: string, labels: { error: string; rateLimited: st
       apply((m) => [...m, { id: nextId.current++, role: "bot", text: reply, error: !result.ok }]);
       setPending(false);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [pending, locale, labels.error, labels.rateLimited],
   );
 

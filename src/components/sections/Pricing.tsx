@@ -38,7 +38,7 @@ export default function Pricing() {
                 )}
                 <h3 className="text-xl font-bold">{plan.name[locale]}</h3>
                 <p className="mt-3 text-3xl font-bold">
-                  {plan.price === null ? t("soon") : formatPrice(plan.price, locale)}
+                  {plan.price === null ? t("soon") : formatPrice(plan.price)}
                   {plan.price !== null && (
                     <span className="ml-1 text-label font-normal text-muted">/ {t(`period.${plan.period}`)}</span>
                   )}
