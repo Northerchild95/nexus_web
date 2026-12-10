@@ -4,6 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import Chat from "@/components/chat/Chat";
 import About from "@/components/sections/About";
 import Contact from "@/components/sections/Contact";
+import Demo from "@/components/sections/Demo";
 import BotSection from "@/components/sections/BotSection";
 import Faq from "@/components/sections/Faq";
 import Features from "@/components/sections/Features";
@@ -34,6 +35,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Header />
       <Hero />
       <WorldSection />
+      <Demo />
       <HowItWorks />
       <Features />
       <Pricing />

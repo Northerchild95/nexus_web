@@ -19,11 +19,12 @@ export default function Hero() {
         {t("title")}
       </h1>
       <p className="rise relative mt-6 max-w-xl text-body text-muted" style={{ animationDelay: "120ms" }}>{t("subtitle")}</p>
-      {subscribeEnabled && (
-        <a href="#subscribe" className={`rise relative mt-8 ${buttonStyles("primary", "lg")}`} style={{ animationDelay: "180ms" }}>
-          {t("notify")}
-        </a>
-      )}
+      <div className="rise relative mt-8 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "180ms" }}>
+        <a href="#demo" className={buttonStyles("primary", "lg")}>{t("demo")}</a>
+        {subscribeEnabled && (
+          <a href="#subscribe" className={buttonStyles("secondary", "lg")}>{t("notify")}</a>
+        )}
+      </div>
     </section>
   );
 }

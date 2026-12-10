@@ -22,6 +22,19 @@ Landing con vuelo de cámara por scroll, bilingüe (es/en), SSR/estática por id
 ## Añadir una escena
 Entrada en `SCENES`, componente `XxxUi` en `components/scenes`, mapearlo en `WorldSection`, y textos en `Scenes.<id>` de cada JSON.
 
+## Demo en vídeo
+
+La sección `Demo` (`src/components/sections/Demo.tsx`) muestra una grabación de la web real, una por idioma, con rótulos quemados. El vídeo es mudo (sin pista de audio) y la transcripción está en un `<details>`. Usa `preload="none"`, póster WebP y controles nativos: no hay autoplay y no se descargan datos hasta que la persona pulsa play.
+
+    npm run build
+    npm run demo:record                 # es + en
+    npm run demo:record -- --locale es  # solo uno (o --locale en)
+
+- `scripts/record-demo.mjs` levanta `next start` en el puerto 3311 (o usa `--url` si ya hay un servidor), recorre `/es` y `/en` con el mismo guion y graba con Playwright. La respuesta del chat se intercepta en `/api/chat`, así que la grabación no gasta IA ni necesita claves.
+- Salidas en `public/demo/`: `nexus-demo-<idioma>.mp4` (H.264), `.webm` (VP9) y `-poster.webp`. El `<video>` ofrece WebM primero y MP4 como respaldo.
+- `--keep-raw` conserva los `.webm` originales en `public/demo/.raw/` (ignorado por git). Necesita el Chromium de Playwright y `ffmpeg-static`.
+- Los rótulos y la tarjeta final salen de `Demo.captions` y `Demo.endTagline` en `src/messages/*.json`. Vuelve a grabar después de cambiar textos, estilos o el orden de las secciones.
+
 ## Tema claro/oscuro
 - `next-themes` pone la clase `dark` en `<html>` (sistema por defecto + botón en el Header).
 - Los colores son variables CSS (`src/app/globals.css`, bloques `:root` y `.dark`) leídas por `tailwind.config.ts`. Para cambiar la paleta oscura, edita solo `.dark`.
@@ -87,7 +100,7 @@ Depurar: los logs son una línea JSON `{"level","scope","msg"}`. En Vercel filtr
 - `sitemap.ts`, `robots.ts` (bloquea solo `/api/`), `manifest.ts` e `icon.tsx`. Es un manifiesto básico: permite añadir a pantalla de inicio, pero no hay service worker ni modo offline.
 
 ## Secciones y contacto
-- Orden de la página: Hero → recorrido (World) → Cómo funciona → Funciones → Quiénes somos → Tecnología → Hitos → Opiniones → FAQ → Privacidad → Bot → Contacto (opcional).
+- Orden de la página: Hero → recorrido (World) → Demo → Cómo funciona → Funciones → Quiénes somos → Tecnología → Hitos → Opiniones → FAQ → Privacidad → Bot → Contacto (opcional).
 - `src/config/sections.ts` es la fuente única de las anclas: el Header y el Footer se generan desde ahí. Un test falla si una sección no tiene etiqueta en `Nav` (es/en).
 - Contacto opcional: define `NEXT_PUBLIC_CONTACT_EMAIL` y/o `NEXT_PUBLIC_GITHUB_URL`. `lib/contact.ts` valida los datos y descarta lo inválido. La sección Contacto solo aparece con 2 o más canales (Telegram cuenta); el Footer muestra los que existan.
 - Textos de Tecnología y Privacidad: describen el estado real del proyecto. Revísalos si cambia (por ejemplo, cuando la app tenga política de privacidad o añadas analíticas).

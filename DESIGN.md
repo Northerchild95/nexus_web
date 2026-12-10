@@ -75,6 +75,7 @@ Fuente única: `src/config/motion.ts` (TypeScript) y sus espejos `--motion-*` en
 - **Entradas:** usa `Reveal` (`src/components/ui/Reveal.tsx`) para secciones y tarjetas; el Hero usa `.rise` con retardos en línea; `World` y la FAQ conservan su propia animación.
 - **Nunca por encima del pliegue inicial:** si un bloque ya se ve al cargar, no se oculta (evita parpadeo y protege el LCP).
 - **El foco visible no se anima ni se difumina.** Las transiciones no deben retrasar la respuesta al teclado.
+- **Vídeo sin autoplay.** La demo (`src/components/sections/Demo.tsx`) muestra solo el póster hasta que la persona pulsa play: sin reproducción automática, sin sonido y sin gastar datos de más. La transcripción vive en un `<details>`.
 
 ## Verificación
 

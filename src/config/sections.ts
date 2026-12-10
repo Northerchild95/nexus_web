@@ -1,8 +1,9 @@
-export type SectionId = "subscribe" | "how" | "features" | "pricing" | "about" | "tech" | "milestones" | "opinions" | "faq" | "privacy" | "contact";
+export type SectionId = "demo" | "subscribe" | "how" | "features" | "pricing" | "about" | "tech" | "milestones" | "opinions" | "faq" | "privacy" | "contact";
 type FooterColumn = "product" | "project" | null;
 
 /** Fuente única de las anclas: el Header y el Footer se generan desde aquí. */
 export const SECTIONS: readonly { id: SectionId; nav: boolean; column: FooterColumn }[] = [
+  { id: "demo", nav: false, column: "product" },
   { id: "how", nav: false, column: "product" },
   { id: "features", nav: true, column: "product" },
   { id: "pricing", nav: true, column: "product" },

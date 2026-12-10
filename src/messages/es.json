@@ -3,6 +3,20 @@
     "title": "Nexus Life — diseña tus días con claridad",
     "description": "Foco, tareas, hábitos y gastos en un solo sistema diario."
   },
+  "Demo": {
+    "title": "Mira Nexus Life en acción",
+    "lead": "Veinte segundos para ver el recorrido por la app, el asistente y cómo encaja todo.",
+    "videoLabel": "Vídeo de demostración de Nexus Life",
+    "transcript": "Leer la transcripción",
+    "note": "20 segundos, silencioso y con rótulos.",
+    "captions": [
+      "Nexus Life: tu día, en un solo sistema",
+      "Foco, tareas, hábitos y gastos, conectados",
+      "Todo a la vista, sin cambiar de aplicación",
+      "Y si tienes una duda, pregúntale al asistente"
+    ],
+    "endTagline": "Tu día, con más claridad."
+  },
   "LocaleSwitcher": {
     "label": "Idioma",
     "es": "ES",
@@ -16,7 +30,8 @@
     "badge": "Nexus Life, tu sistema personal",
     "title": "Diseña tus días con claridad.",
     "subtitle": "Foco, tareas, hábitos y gastos en un solo lugar. Baja con el scroll y recorre la app.",
-    "notify": "Avísame del lanzamiento"
+    "notify": "Avísame del lanzamiento",
+    "demo": "Ver demo"
   },
   "Scenes": {
     "focus": {
@@ -82,6 +97,7 @@
   },
   "Nav": {
     "label": "Navegación principal",
+    "demo": "Demo",
     "features": "Funciones",
     "pricing": "Precios",
     "about": "Quiénes somos",
