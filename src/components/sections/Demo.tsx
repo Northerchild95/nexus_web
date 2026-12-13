@@ -32,8 +32,7 @@ export default function Demo() {
               poster={`/demo/nexus-demo-${lang}-poster.webp`}
               aria-label={t("videoLabel")}
             >
-              <source src={`/demo/nexus-demo-${lang}.webm`} type="video/webm" />
-              <source src={`/demo/nexus-demo-${lang}.mp4`} type="video/mp4" />
+              <source src={`/demo/nexus-promo-${lang}.mp4`} type="video/mp4" />
               <track
                 kind="subtitles"
                 src="/demo/nexus-demo-es.vtt"
