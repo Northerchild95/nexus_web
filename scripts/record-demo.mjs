@@ -32,7 +32,7 @@ const RAW_DIR = path.join(OUT_DIR, ".raw");
 const WIDTH = 1440;
 const HEIGHT = 810;
 const FPS = 30;
-const DURATION = 20;
+const DURATION = 60;
 const PORT = 3311;
 
 /** Datos fijos del chat: lo único inventado del vídeo, y es a propósito. */
@@ -447,30 +447,30 @@ async function recordLocale({ browser, locale, baseUrl, brand, tagline, copy }) 
   const mark = (label) => log(`+${secs(Date.now() - startAt)} ${label}`);
 
   mark("rótulo 1 (hero)");
-  await wait(1800);
+  await wait(5000);
 
   await page.evaluate((text) => window.__demo.caption(text), copy.captions[1]);
   mark("rótulo 2 (vuelo)");
-  await flyTo(page, "#features", 4200);
+  await flyTo(page, "#features", 5000);
   mark("features");
 
   await page.evaluate((text) => window.__demo.caption(text), copy.captions[2]);
-  await wait(600);
-  await flyTo(page, "#pricing", 1600);
+  await wait(14000);
+  await flyTo(page, "#pricing", 4000);
   mark("pricing");
-  await wait(400);
+  await wait(7000);
 
   const launcher = page.locator("button[aria-expanded][aria-label]").first();
   await clickOn(page, launcher);
   await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
-  await wait(300);
+  await wait(800);
   await page.evaluate((text) => window.__demo.caption(text), copy.captions[3]);
   mark("chat abierto");
 
   const dialog = page.locator('[role="dialog"]');
   await clickOn(page, dialog.locator("input").first());
-  await dialog.locator("input").first().pressSequentially(chat.question, { delay: 26 });
-  await wait(150);
+  await dialog.locator("input").first().pressSequentially(chat.question, { delay: 60 });
+  await wait(500);
   await clickOn(page, dialog.locator('button[type="submit"]').first());
   mark("pregunta enviada");
   await page.mouse.move(120, 430);
@@ -488,15 +488,15 @@ async function recordLocale({ browser, locale, baseUrl, brand, tagline, copy }) 
     { timeout: 15_000 },
   );
   mark("respuesta recibida");
-  await wait(2000);
+  await wait(10000);
 
   await clickOn(page, launcher);
-  await wait(200);
+  await wait(800);
 
-  await holdUntil(startAt, 17_900);
+  await holdUntil(startAt, 54_000);
   await page.evaluate(() => window.__demo.end());
   mark("tarjeta final");
-  await wait(2400);
+  await wait(5000);
 
   const endAt = Date.now();
   await context.close();

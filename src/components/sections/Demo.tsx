@@ -5,6 +5,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 /**
  * Demo grabada de la web real (scripts/record-demo.mjs), una por idioma.
  * Sin autoplay ni precarga: el póster pesa poco y el vídeo solo se descarga al pulsar play.
+ * Incluye pistas de subtítulos (VTT) en español e inglés para accesibilidad.
  */
 export default function Demo() {
   const t = useTranslations("Demo");
@@ -33,6 +34,20 @@ export default function Demo() {
             >
               <source src={`/demo/nexus-demo-${lang}.webm`} type="video/webm" />
               <source src={`/demo/nexus-demo-${lang}.mp4`} type="video/mp4" />
+              <track
+                kind="subtitles"
+                src="/demo/nexus-demo-es.vtt"
+                srcLang="es"
+                label="Español"
+                default={lang === "es"}
+              />
+              <track
+                kind="subtitles"
+                src="/demo/nexus-demo-en.vtt"
+                srcLang="en"
+                label="English"
+                default={lang === "en"}
+              />
               {t("note")}
             </video>
             <figcaption className="mt-4 text-center text-label text-muted">{t("note")}</figcaption>
