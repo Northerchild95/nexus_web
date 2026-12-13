@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -12,6 +15,7 @@ export default function Demo() {
   const locale = useLocale();
   const lang = locale === "en" ? "en" : "es";
   const captions = t.raw("captions") as string[];
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   return (
     <section id="demo" className="scroll-mt-24 border-y border-border bg-surfaceSoft">
@@ -23,14 +27,18 @@ export default function Demo() {
             {/* Vídeo mudo con los rótulos quemados: la alternativa accesible es la transcripción. */}
             {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- sin audio y con rótulos en la imagen */}
             <video
+              ref={videoRef}
               className="w-full rounded-panel border border-border bg-surfaceStrong shadow-card"
               width={1440}
               height={810}
               controls
               playsInline
-              preload="none"
+              preload="metadata"
               poster={`/demo/nexus-demo-${lang}-poster.webp`}
               aria-label={t("videoLabel")}
+              onPlay={() => {
+                if (videoRef.current) videoRef.current.muted = false;
+              }}
             >
               <source src={`/demo/nexus-promo-${lang}.mp4`} type="video/mp4" />
               <track
