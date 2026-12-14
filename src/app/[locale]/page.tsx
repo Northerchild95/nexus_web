@@ -22,10 +22,21 @@ import JsonLd from "@/components/ui/JsonLd";
 import WorldSection from "@/components/world/WorldSection";
 import { showContactSection } from "@/config/contact";
 import { OPINIONS_ENABLED } from "@/config/opinions";
+import { getTranslations } from "next-intl/server";
 import { siteUrl } from "@/config/site";
 import { subscribeEnabled } from "@/config/subscribe";
 import { routing } from "@/i18n/routing";
 import { buildWebSiteJsonLd } from "@/lib/seo/jsonld";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Meta" });
+  return {
+    title: t("title"),
+    description: t("description"),
+  };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
