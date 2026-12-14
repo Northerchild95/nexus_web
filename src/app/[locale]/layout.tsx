@@ -46,19 +46,33 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
       canonical: `${baseUrl}/${locale}`,
       languages: { es: `${baseUrl}/es`, en: `${baseUrl}/en`, "x-default": `${baseUrl}/es` },
     },
-    openGraph: { title: t("title"), description: t("description"), locale, type: "website", siteName: "Nexus Life" },
-    twitter: { card: "summary_large_image", title: t("title"), description: t("description") },
+    openGraph: {
+      title: t("title"),
+      description: t("description"),
+      locale,
+      type: "website",
+      siteName: "Nexus Life"
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description")
+    },
   };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  setRequestLocale(locale); // habilita renderizado estático por idioma
+  setRequestLocale(locale);
   const a11y = await getTranslations({ locale, namespace: "A11y" });
+  const meta = await getTranslations({ locale, namespace: "Meta" });
 
   return (
     <html lang={locale} className={jakarta.variable} suppressHydrationWarning>
+      <head>
+        <meta name="description" content={meta("description")} />
+      </head>
       <body className="font-sans">
         <noscript>
           {/* Sin JS las escenas caen a lista vertical: se fuerza su visibilidad por si una regla futura la ocultara. */}
