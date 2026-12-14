@@ -9,7 +9,7 @@ export default function Subscribe() {
   const locale = useLocale();
   if (!subscribeEnabled) return null; // sin almacén o proveedor de correo, no se muestra un formulario roto
   return (
-    <section id="subscribe" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+    <section id="subscribe" className="mx-auto max-w-shell scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />
       <Reveal className="relative mt-10" delay={60}>
         <SubscribeForm

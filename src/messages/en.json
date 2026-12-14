@@ -5,15 +5,20 @@
   },
   "Demo": {
     "title": "See Nexus Life in action",
-    "lead": "Twenty seconds to see the app tour, the assistant, and how it all fits together.",
+    "lead": "One minute to tour the app, the assistant, and how it all fits together.",
     "videoLabel": "Nexus Life demo video",
     "transcript": "Read the transcript",
-    "note": "40 seconds, with captions and voiceover.",
+    "note": "60 seconds, with voiceover and captions.",
     "captions": [
-      "Nexus Life: your day, in one system",
-      "Focus, tasks, habits and spending, connected",
-      "Everything in sight, no app switching",
-      "And if you have a question, ask the assistant"
+      "Welcome to Nexus Life, the system that organizes your day from start to finish.",
+      "In Focus, pick a single task, start the timer, and work without noise. A sound tells you when to pause and when you're done.",
+      "In Tasks, organize everything by priority high, medium, or low with a due date. Your daily agenda builds itself.",
+      "In Habits, check off what you've done, see your current streak, and what's left for today. Consistency you can see.",
+      "In Finance, log every expense in seconds and discover where your money goes, by category, with clear charts.",
+      "Insights summarizes your week with trends, achievements, and a clear picture to start the day.",
+      "And if you have a question, the Telegram assistant answers instantly, anytime, in English or Spanish.",
+      "Start for free. Upgrade to Pro for 29,000 COP a month, or Life for 59,000 COP with everything included.",
+      "Nexus Life: your day, with more clarity. Start today."
     ],
     "endTagline": "Your day, with more clarity."
   },
@@ -27,11 +32,21 @@
     "toLight": "Switch to light mode"
   },
   "Hero": {
-    "badge": "Nexus Life, your personal system",
+    "eyebrow": "Nexus Life · your personal system",
     "title": "Design your days with clarity.",
-    "subtitle": "Focus, tasks, habits and spending in one place. Scroll down to fly through the app.",
-    "notify": "Notify me at launch",
-    "demo": "Watch demo"
+    "subtitle": "Focus, tasks, habits and spending in one place. Clarity for what comes next.",
+    "assistant": "Try the assistant",
+    "assistantNote": "Available now on Telegram.",
+    "demo": "Watch demo · 60 s",
+    "preview": {
+      "today": "Today",
+      "greeting": "Your day, in order.",
+      "tasks": "Tasks",
+      "habits": "Habits",
+      "tasksLeft": "{count, plural, one {# task} other {# tasks}}",
+      "tasksDone": "{count} completed",
+      "streak": "5-day streak"
+    }
   },
   "Scenes": {
     "focus": {
@@ -108,7 +123,9 @@
     "tech": "Technology",
     "privacy": "Privacy",
     "contact": "Contact",
-    "subscribe": "Notify me"
+    "subscribe": "Notify me",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "Features": {
     "title": "Everything you need for your day",
@@ -152,7 +169,7 @@
   "Pricing": {
     "title": "A plan for every moment",
     "lead": "Start for free and level up when you need to. Prices are indicative while the app is in development.",
-    "popular": "Most popular",
+    "popular": "Recommended",
     "cta": "Ask on Telegram",
     "soon": "Coming soon",
     "period": {
@@ -371,7 +388,9 @@
     "linkButton": "Link",
     "linkError": "Invalid or expired code. Ask for a new one with /link.",
     "linked": "Linked",
-    "unlink": "Unlink"
+    "unlink": "Unlink",
+    "more": "Show all options",
+    "less": "Show less"
   },
   "Subscribe": {
     "title": "Hear when it's out",

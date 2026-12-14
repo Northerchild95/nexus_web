@@ -11,7 +11,7 @@ export default function Privacy() {
   const t = useTranslations("Privacy");
   const items: readonly PrivacyItem[] = subscribeEnabled ? WITH_NEWSLETTER : ITEMS;
   return (
-    <section id="privacy" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+    <section id="privacy" className="mx-auto max-w-shell scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />
       <Reveal className="mt-12 max-w-3xl">
         <dl className="divide-y divide-border border-y border-border">

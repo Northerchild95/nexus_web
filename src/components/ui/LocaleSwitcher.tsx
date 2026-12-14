@@ -10,7 +10,7 @@ export default function LocaleSwitcher() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={t("label")} className="flex rounded-full bg-card p-1 shadow-card">
+    <nav aria-label={t("label")} className="flex items-center rounded-control border border-border bg-card p-0.5">
       {routing.locales.map((l) => (
         <button
           key={l}
@@ -18,7 +18,7 @@ export default function LocaleSwitcher() {
           lang={l}
           aria-current={l === locale ? "true" : undefined}
           onClick={() => router.replace(pathname, { locale: l })}
-          className="inline-flex min-h-11 items-center rounded-full px-3 text-label font-semibold text-muted aria-[current=true]:bg-brand-600 aria-[current=true]:text-white"
+          className="inline-flex min-h-9 items-center rounded-[9px] px-2.5 text-label font-semibold text-muted transition-colors hover:text-ink aria-[current=true]:bg-brand-600 aria-[current=true]:text-white"
         >
           {t(l)}
         </button>

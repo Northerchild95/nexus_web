@@ -5,45 +5,51 @@
 /* Tokens como canales RGB para soportar opacidad (ej. text-ink/75). */
 :root {
   color-scheme: light;
-  --surface: 243 246 251; --surface-soft: 250 252 255; --surface-strong: 233 238 248;
-  --card: 255 255 255; --frame: 16 32 58;
-  --ink: 16 32 58; --muted: 92 108 134; --border: 215 223 235;
+  --surface: 248 250 252; --surface-soft: 252 253 255; --surface-strong: 241 245 249;
+  --card: 255 255 255; --frame: 15 23 42;
+  --ink: 15 23 42; --muted: 92 108 134; --border: 226 232 240;
   --ring: 37 99 235;
-  --brand-50: 238 244 255; --brand-100: 216 231 255; --brand-200: 183 209 255; --brand-300: 134 176 255;
-  --brand-400: 82 137 246; --brand-500: 37 99 235; --brand-600: 29 78 216; --brand-700: 30 64 175; --brand-800: 29 53 111;
-  --accent-aqua: 217 242 255; --accent-mint: 223 247 232; --accent-amber: 255 241 204; --accent-rose: 255 224 230;
+  --brand-50: 239 246 255; --brand-100: 219 234 254; --brand-200: 191 219 254; --brand-300: 147 197 253;
+  --brand-400: 96 165 250; --brand-500: 59 130 246; --brand-600: 37 99 235; --brand-700: 29 78 216; --brand-800: 30 64 175;
+  --accent-aqua: 239 246 255; --accent-mint: 240 249 255; --accent-amber: 255 251 235; --accent-rose: 255 241 242;
   --success: 22 163 74; --danger: 220 38 38; --warning: 217 119 6;
-  --shadow-card: 0 10px 30px rgba(16, 32, 58, 0.08);
-  --shadow-lift: 0 14px 36px rgba(29, 78, 216, 0.14);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --shadow-lift: 0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 40px rgba(37, 99, 235, 0.16);
   /* Movimiento: espejo de src/config/motion.ts para usarlo desde CSS y utilidades. */
   --motion-fast: 150ms; --motion-normal: 250ms; --motion-slow: 400ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Modo oscuro: azul muy oscuro (#0b1220) con el azul de marca más luminoso. */
+/* Modo oscuro: azul muy oscuro (#090e1a) con el azul de marca más luminoso. */
 .dark {
   color-scheme: dark;
-  --surface: 11 18 32; --surface-soft: 17 26 46; --surface-strong: 30 42 69;
-  --card: 20 31 54; --frame: 51 70 107;
-  --ink: 232 238 249; --muted: 148 163 189; --border: 38 52 82;
-  --ring: 147 187 255;
-  --brand-50: 20 32 61; --brand-100: 24 41 80; --brand-200: 30 52 105; --brand-300: 96 140 235;
-  --brand-400: 110 160 255; --brand-500: 96 150 255; --brand-600: 49 100 228; --brand-700: 147 187 255; --brand-800: 190 213 255;
-  --accent-aqua: 18 52 78; --accent-mint: 20 60 52; --accent-amber: 70 52 20; --accent-rose: 78 32 48;
+  --surface: 9 14 26; --surface-soft: 12 19 34; --surface-strong: 24 35 58;
+  --card: 17 26 45; --frame: 51 65 85;
+  --ink: 237 242 250; --muted: 148 163 184; --border: 39 52 78;
+  --ring: 147 197 253;
+  --brand-50: 17 30 58; --brand-100: 22 41 80; --brand-200: 30 58 110; --brand-300: 96 165 250;
+  --brand-400: 96 165 250; --brand-500: 59 130 246; --brand-600: 37 99 235; --brand-700: 147 197 253; --brand-800: 191 219 254;
+  --accent-aqua: 18 38 64; --accent-mint: 18 42 52; --accent-amber: 50 42 24; --accent-rose: 56 30 40;
   --success: 52 211 110; --danger: 248 113 113; --warning: 245 158 11;
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.4);
-  --shadow-lift: 0 14px 36px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.28);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.4);
 }
 
 html { background: rgb(var(--surface)); }
 body { color: rgb(var(--ink)); -webkit-font-smoothing: antialiased; }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
-  50% { transform: translateY(-14px) rotate(var(--r, 0deg)); }
+/* Fondo del Hero: un halo azul muy suave y una retícula fina que se desvanece. */
+.hero-glow {
+  background: radial-gradient(65% 50% at 78% 12%, rgb(var(--brand-100)) 0%, transparent 65%);
 }
-.float { animation: float 6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(var(--border) / 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--border) / 0.45) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse at top, black, transparent 72%);
+  mask-image: radial-gradient(ellipse at top, black, transparent 72%);
+}
 
 /* Entrada del Hero: CSS puro, así también funciona sin JS; el retardo se pone en línea. */
 @keyframes rise {
@@ -54,9 +60,64 @@ body { color: rgb(var(--ink)); -webkit-font-smoothing: antialiased; }
   .rise { animation: rise var(--motion-slow) var(--motion-ease) both; }
 }
 
+/* Mascota: respiración y parpadeo muy lentos, solo si se acepta movimiento. */
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.mascot-eyes { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .mascot-eyes { animation: mascot-blink 7s ease-in-out infinite; }
+}
+@keyframes mascot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  94%, 96% { transform: scaleY(0.12); }
+}
+
+/* Saludo al abrir el chat: el brazo derecho se balancea y la mascota da un respingo. */
+@keyframes mascot-wave {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(16deg); }
+  40% { transform: rotate(-9deg); }
+  60% { transform: rotate(14deg); }
+  80% { transform: rotate(-4deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes mascot-greet {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-1.5px) scale(1.06); }
+  65% { transform: translateY(0) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+.mascot-wave .mascot-arm {
+  transform-box: view-box;
+  transform-origin: 88px 84px; /* hombro derecho en el viewBox 120x124 */
+  animation: mascot-wave 1.4s var(--motion-ease) 1 both;
+}
+.mascot-wave svg {
+  transform-origin: center;
+  animation: mascot-greet 1.1s var(--motion-ease) 1 both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-wave .mascot-arm,
+  .mascot-wave svg { animation: none; }
+}
+
 :focus-visible { outline: 3px solid rgb(var(--ring)); outline-offset: 3px; }
 
 @keyframes chat-in {
   from { opacity: 0; transform: translateY(12px) scale(0.98); }
   to { opacity: 1; transform: none; }
+}
+
+/* Indicador de escritura del chat: tres puntos con retardo escalonado. */
+@keyframes chat-dot {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
+.chat-dot { animation: chat-dot 1.2s ease-in-out infinite; }
+.chat-dot:nth-child(2) { animation-delay: 0.15s; }
+.chat-dot:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .chat-dot { animation: none; opacity: 0.6; }
 }

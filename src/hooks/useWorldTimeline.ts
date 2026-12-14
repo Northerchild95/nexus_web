@@ -35,21 +35,21 @@ export function useWorldTimeline({ stage, camera, world, positions, enabled }: A
         scrollTrigger: {
           trigger: stage.current,
           start: "top top",
-          end: `+=${(n - 1) * 130}%`,
+          end: `+=${(n - 1) * 120}%`,
           pin: true,
-          scrub: 1,
+          scrub: 1.2,
         },
       });
 
       for (let i = 1; i < n; i++) {
         const at = `s${i}`;
         tl.addLabel(at)
-          .to(camera.current, { scale: base * 0.5, rotate: i % 2 ? -4 : 4, duration: 0.6 }, at)
-          .to(world.current, { x: -positions[i].x, y: -positions[i].y, duration: 1.2 }, at)
-          .to(els[i - 1], { opacity: 0.25, duration: 0.6 }, at)
-          .to(camera.current, { scale: base, rotate: 0, duration: 0.6 }, `${at}+=0.6`)
-          .to(els[i], { opacity: 1, duration: 0.6 }, `${at}+=0.6`)
-          .to(reveals(i), { opacity: 1, y: 0, stagger: 0.1, duration: 0.4, ease: "power2.out" }, `${at}+=0.9`)
+          .to(camera.current, { scale: base * 0.66, rotate: i % 2 ? -2 : 2, duration: 0.8 }, at)
+          .to(world.current, { x: -positions[i].x, y: -positions[i].y, duration: 1.4 }, at)
+          .to(els[i - 1], { opacity: 0.3, duration: 0.8 }, at)
+          .to(camera.current, { scale: base, rotate: 0, duration: 0.8 }, `${at}+=0.8`)
+          .to(els[i], { opacity: 1, duration: 0.8 }, `${at}+=0.8`)
+          .to(reveals(i), { opacity: 1, y: 0, stagger: 0.1, duration: 0.5, ease: "power2.out" }, `${at}+=1.1`)
           .to({}, { duration: 0.7 });
       }
     }, stage);

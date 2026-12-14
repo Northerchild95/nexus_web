@@ -7,7 +7,7 @@ import { MOTION } from "@/config/motion";
 export default function Tech() {
   const t = useTranslations("Tech");
   return (
-    <section id="tech" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+    <section id="tech" className="mx-auto max-w-shell scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />
       <div className="mt-14 grid gap-12 md:grid-cols-3">
         {TECH_GROUPS.map((g, i) => (

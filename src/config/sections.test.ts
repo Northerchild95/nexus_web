@@ -13,9 +13,14 @@ test("cada sección tiene etiqueta de navegación en es y en", () => {
   }
 });
 test("las secciones opcionales solo aparecen si están activas", () => {
-  const ids = (f: { contact: boolean; subscribe: boolean }) => visibleSections(f).map((s) => s.id);
-  assert.ok(!ids({ contact: false, subscribe: false }).includes("contact"));
-  assert.ok(!ids({ contact: false, subscribe: false }).includes("subscribe"));
-  assert.ok(ids({ contact: true, subscribe: true }).includes("contact"));
-  assert.ok(ids({ contact: true, subscribe: true }).includes("subscribe"));
+  const ids = (f: { contact: boolean; subscribe: boolean; opinions: boolean }) =>
+    visibleSections(f).map((s) => s.id);
+  const off = { contact: false, subscribe: false, opinions: false };
+  const on = { contact: true, subscribe: true, opinions: true };
+  assert.ok(!ids(off).includes("contact"));
+  assert.ok(!ids(off).includes("subscribe"));
+  assert.ok(!ids(off).includes("opinions"));
+  assert.ok(ids(on).includes("contact"));
+  assert.ok(ids(on).includes("subscribe"));
+  assert.ok(ids(on).includes("opinions"));
 });

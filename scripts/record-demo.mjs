@@ -460,7 +460,7 @@ async function recordLocale({ browser, locale, baseUrl, brand, tagline, copy }) 
   mark("pricing");
   await wait(7000);
 
-  const launcher = page.locator("button[aria-expanded][aria-label]").first();
+  const launcher = page.locator("button[aria-expanded][aria-label]").last();
   await clickOn(page, launcher);
   await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
   await wait(800);

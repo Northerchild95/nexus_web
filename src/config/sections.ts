@@ -17,8 +17,13 @@ export const SECTIONS: readonly { id: SectionId; nav: boolean; column: FooterCol
   { id: "contact", nav: true, column: null },
 ];
 
-export type Features = { contact: boolean; subscribe: boolean };
+export type Features = { contact: boolean; subscribe: boolean; opinions: boolean };
 
-/** Secciones opcionales (contacto, suscripción) solo existen si están configuradas. */
+/** Secciones opcionales (contacto, suscripción, opiniones) solo existen si están configuradas. */
 export const visibleSections = (f: Features) =>
-  SECTIONS.filter((s) => (s.id !== "contact" || f.contact) && (s.id !== "subscribe" || f.subscribe));
+  SECTIONS.filter(
+    (s) =>
+      (s.id !== "contact" || f.contact) &&
+      (s.id !== "subscribe" || f.subscribe) &&
+      (s.id !== "opinions" || f.opinions),
+  );

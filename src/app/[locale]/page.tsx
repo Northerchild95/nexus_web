@@ -21,7 +21,9 @@ import Tech from "@/components/sections/Tech";
 import JsonLd from "@/components/ui/JsonLd";
 import WorldSection from "@/components/world/WorldSection";
 import { showContactSection } from "@/config/contact";
+import { OPINIONS_ENABLED } from "@/config/opinions";
 import { siteUrl } from "@/config/site";
+import { subscribeEnabled } from "@/config/subscribe";
 import { routing } from "@/i18n/routing";
 import { buildWebSiteJsonLd } from "@/lib/seo/jsonld";
 
@@ -32,7 +34,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <main id="main">
       <JsonLd data={buildWebSiteJsonLd("Nexus Life", `${siteUrl}/${locale}`, locale)} />
-      <Header />
+      <Header subscribeEnabled={subscribeEnabled} />
       <Hero />
       <WorldSection />
       <Demo />
@@ -42,7 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <About />
       <Tech />
       <Milestones />
-      <Opinions />
+      {OPINIONS_ENABLED && <Opinions />}
       <Faq />
       <Privacy />
       <Subscribe />

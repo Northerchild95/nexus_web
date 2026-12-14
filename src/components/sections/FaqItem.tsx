@@ -21,7 +21,15 @@ export default function FaqItem({ id, question, answer }: { id: string; question
           className="flex min-h-12 w-full items-center justify-between gap-4 text-left text-lg font-semibold"
         >
           {question}
-          <span aria-hidden style={timing} className={`text-2xl text-muted transition-transform motion-reduce:transition-none ${open ? "rotate-45" : ""}`}>+</span>
+          <span
+            aria-hidden
+            style={timing}
+            className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-surfaceSoft text-muted transition-transform motion-reduce:transition-none ${open ? "rotate-45" : ""}`}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M7 1v12M1 7h12" />
+            </svg>
+          </span>
         </button>
       </h3>
       <div

@@ -7,7 +7,7 @@ import { MOTION } from "@/config/motion";
 export default function Opinions() {
   const t = useTranslations("Opinions");
   return (
-    <section id="opinions" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+    <section id="opinions" className="mx-auto max-w-shell scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />
       {OPINIONS_ARE_SAMPLES && (
         <p className="mt-4 inline-block rounded-full bg-accent-amber px-3 py-1 text-xs font-semibold">{t("sample")}</p>

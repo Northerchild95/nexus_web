@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -30,14 +31,20 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+
+  const headersList = await headers();
+  const host = headersList.get("host");
+  const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
+  const baseUrl = host ? `${protocol}://${host}` : siteUrl;
+
   const t = await getTranslations({ locale, namespace: "Meta" });
   return {
     metadataBase: new URL(siteUrl),
     title: t("title"),
     description: t("description"),
     alternates: {
-      canonical: `/${locale}`,
-      languages: { es: "/es", en: "/en", "x-default": "/es" },
+      canonical: `${baseUrl}/${locale}`,
+      languages: { es: `${baseUrl}/es`, en: `${baseUrl}/en`, "x-default": `${baseUrl}/es` },
     },
     openGraph: { title: t("title"), description: t("description"), locale, type: "website", siteName: "Nexus Life" },
     twitter: { card: "summary_large_image", title: t("title"), description: t("description") },

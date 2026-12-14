@@ -2,13 +2,14 @@
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 export type ButtonSize = "md" | "lg";
 
-const BASE = "inline-flex items-center justify-center rounded-control font-semibold transition-[filter,background-color] motion-reduce:transition-none";
+const BASE =
+  "inline-flex items-center justify-center gap-2 rounded-control border font-semibold transition-[background-color,border-color,filter,box-shadow] duration-200 motion-reduce:transition-none";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   // brightness funciona igual en claro y oscuro; un hover con brand-700 rompería el contraste en oscuro.
-  primary: "bg-brand-600 text-white shadow-lift hover:brightness-110",
-  secondary: "bg-surfaceStrong text-ink hover:bg-border",
-  ghost: "text-brand-700 hover:bg-surfaceStrong",
+  primary: "border-transparent bg-brand-600 text-white shadow-lift hover:brightness-110",
+  secondary: "border-border bg-card text-ink hover:bg-surfaceStrong",
+  ghost: "border-transparent text-brand-700 hover:bg-surfaceStrong",
 };
 
 const SIZES: Record<ButtonSize, string> = {

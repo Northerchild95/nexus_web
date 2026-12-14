@@ -26,7 +26,7 @@ export default function Scene({ item, flow }: { item: SceneItem; flow: boolean }
         </h2>
         <p data-reveal className="mt-4 text-lg leading-7 text-ink/75">{item.copy}</p>
       </div>
-      <div data-reveal className="float">{item.ui}</div>
+      <div data-reveal>{item.ui}</div>
     </section>
   );
 }

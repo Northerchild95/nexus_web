@@ -19,7 +19,7 @@ const POINTS = ["p1", "p2", "p3"] as const;
 export default function Features() {
   const t = useTranslations("Features");
   return (
-    <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+    <section id="features" className="mx-auto max-w-shell scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />
       <div className="mt-16 space-y-20 md:space-y-28">
         {FEATURES.map((f, i) => (

@@ -7,7 +7,7 @@ import { linkAttrs } from "@/lib/contact";
 export default function Contact() {
   const t = useTranslations("Contact");
   return (
-    <section id="contact" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+    <section id="contact" className="mx-auto max-w-shell scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />
       <Reveal className="mt-12 max-w-3xl">
         <ul className="divide-y divide-border border-y border-border">

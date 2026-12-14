@@ -7,7 +7,7 @@ export default function ThemeSwitcher() {
   const t = useTranslations("ThemeSwitcher");
   const { resolvedTheme, setTheme } = useTheme();
   const hydrated = useIsClient();
-  const box = "grid h-11 w-11 place-items-center rounded-full bg-card shadow-card";
+  const box = "grid h-9 w-9 place-items-center rounded-control border border-border bg-card text-muted transition-colors hover:bg-surfaceStrong hover:text-ink";
 
   // El tema real solo se conoce en el cliente: evitamos un icono/etiqueta incorrectos al hidratar.
   if (!hydrated) return <span className={box} aria-hidden />;
@@ -16,7 +16,7 @@ export default function ThemeSwitcher() {
   return (
     <button
       type="button"
-      className={`${box} text-ink`}
+      className={box}
       aria-label={dark ? t("toLight") : t("toDark")}
       onClick={() => setTheme(dark ? "light" : "dark")}
     >

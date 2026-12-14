@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PRICING } from "../config/pricing";
-import { formatPrice, hasPrices, pricingSummary } from "./pricing";
+import { formatPrice, hasPrices, pricingOneLiner, pricingSummary } from "./pricing";
 
 test("tres planes publicados en ambos idiomas", () => {
   assert.equal(hasPrices(), true);
@@ -26,6 +26,15 @@ test("todos los planes tienen textos en ambos idiomas y solo uno destacado", () 
 test("formatea la moneda configurada", () => {
   assert.match(formatPrice(29000), /29\.000/);
   assert.match(formatPrice(59000), /59\.000/);
+});
+
+test("la versión de una línea cabe en la tarjeta decorativa", () => {
+  const es = pricingOneLiner("es");
+  assert.match(es, /Gratis/);
+  assert.match(es, /Pro/);
+  assert.match(es, /Life/);
+  assert.equal(es.split("\n").length, 1);
+  assert.match(pricingOneLiner("en"), /Free/);
 });
 
 test("si se vacían los precios, vuelve el texto pendiente", () => {

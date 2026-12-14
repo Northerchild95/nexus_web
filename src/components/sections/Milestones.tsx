@@ -19,7 +19,7 @@ const DOT: Record<Status, string> = {
 export default function Milestones() {
   const t = useTranslations("Milestones");
   return (
-    <section id="milestones" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+    <section id="milestones" className="mx-auto max-w-shell scroll-mt-24 px-6 py-24">
       <SectionHeader title={t("title")} lead={t("lead")} />
       {/* Es una secuencia real, por eso una lista ordenada con línea de tiempo */}
       <ol className="relative mt-14 max-w-2xl border-l-2 border-border pl-8">
