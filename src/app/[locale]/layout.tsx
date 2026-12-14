@@ -66,13 +66,9 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const a11y = await getTranslations({ locale, namespace: "A11y" });
-  const meta = await getTranslations({ locale, namespace: "Meta" });
 
   return (
     <html lang={locale} className={jakarta.variable} suppressHydrationWarning>
-      <head>
-        <meta name="description" content={meta("description")} />
-      </head>
       <body className="font-sans">
         <noscript>
           {/* Sin JS las escenas caen a lista vertical: se fuerza su visibilidad por si una regla futura la ocultara. */}
