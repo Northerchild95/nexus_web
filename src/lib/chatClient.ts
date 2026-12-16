@@ -43,6 +43,22 @@ export async function deleteLink(fetchImpl: typeof fetch = fetch): Promise<boole
   }
 }
 
+export type FeedbackVote = "up" | "down";
+
+/** Envía un voto anónimo sobre una respuesta. Nunca lanza; devuelve si el servidor lo aceptó. */
+export async function postFeedback(vote: FeedbackVote, fetchImpl: typeof fetch = fetch): Promise<boolean> {
+  try {
+    const res = await fetchImpl("/api/chat/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vote }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Llamada del navegador a /api/chat. Nunca lanza: siempre devuelve un resultado que la UI puede mostrar. */
 export async function postChat(messages: ChatTurn[], locale: string, fetchImpl: typeof fetch = fetch): Promise<ChatOutcome> {
   try {

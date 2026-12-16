@@ -26,6 +26,12 @@ export function parseCommand(text: string): Action | null {
   if (/^\/?(?:vincular|link|enlazar|conectar)\b/i.test(t)) return { action: "link_start" };
   if (/^\/?(?:desvincular|unlink|desenlazar)\b/i.test(t)) return { action: "unlink_all" };
 
+  // Exportar los gastos del mes: /exportar (CSV y PDF), /exportar csv, /exportar pdf, «exportar gastos en pdf».
+  if ((m = t.match(/^\/?export(?:ar|a)?(?:@\w+)?(?:\s+(?:mis\s+|my\s+)?(?:gastos|expenses))?(?:\s+(?:en\s+|as\s+|a\s+)?(csv|pdf|excel))?\s*$/i))) {
+    const f = m[1]?.toLowerCase();
+    return { action: "export_expenses", format: f === "pdf" ? "pdf" : f === "csv" || f === "excel" ? "csv" : "all" };
+  }
+
   // Guías paso a paso: «cómo funciona el modo foco», «más sobre gastos», «guía de tareas»...
   const guideMatch = t.match(/^\/?(?:gu[ií]a|m[aá]s(?: info| informaci[oó]n)?|detalles?|explica(?:me)?|c[oó]mo funciona(?:n)?|c[oó]mo creo|c[oó]mo registro|c[oó]mo se usa(?:n)?)\s+(?:sobre\s+|de\s+|del\s+|la\s+|el\s+)?(.+)$/i);
   if (guideMatch) {

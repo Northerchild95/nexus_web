@@ -8,11 +8,14 @@ import { createGroqAnswerer } from "./groqAnswer";
 import { createGroqConverser } from "./groqConverser";
 import { createTelegramSender } from "./telegramApi";
 import { createUpstashDigest } from "./upstashDigest";
+import { createUpstashFeedback, type FeedbackRecorder } from "./upstashFeedback";
 import { createUpstashHistory } from "./upstashHistory";
 import { createUpstashLink } from "./upstashLink";
 import { createUpstashStore } from "./upstashStore";
 
 type Env = Record<string, string | undefined>;
+
+export type FeedbackDeps = { limiter: ReturnType<typeof createLimiter>; record: FeedbackRecorder | null };
 
 /** Único lugar que lee variables de entorno y arma las dependencias reales. */
 export function createDeps(env: Env = process.env): Deps {
@@ -55,6 +58,16 @@ export function createDigestDeps(env: Env = process.env): DigestDeps | null {
     claims: digest.claims,
     sender: createTelegramSender(env.TELEGRAM_BOT_TOKEN),
   };
+}
+
+/**
+ * Feedback anónimo del chat web: 40 votos por visitante cada 10 min.
+ * Sin Upstash `record` es null y la ruta solo registra el voto en el log (sin IP ni PII).
+ */
+export function createFeedbackDeps(env: Env = process.env): FeedbackDeps {
+  const limiter = createLimiter(env, { prefix: "chat:feedback:", limit: 40, windowSec: 600 });
+  const { UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: token } = env;
+  return { limiter, record: url && token ? createUpstashFeedback(url, token) : null };
 }
 
 /** Límites del chat web: 20 mensajes por visitante cada 10 min y 600 consultas a la IA al día en total. */

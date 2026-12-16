@@ -42,6 +42,10 @@ export function pricingOneLiner(locale: PricingLocale): string {
   const plans = PRICING.plans.filter((p): p is PricingPlan & { price: number } => p.price !== null);
   if (!plans.length) return PRICING.pending[locale];
   return plans
-    .map((p) => `${p.name[locale]}: ${formatPrice(p.price, locale)}/${PERIOD[p.period][locale]}`)
+    .map((p) =>
+      p.price === 0
+        ? p.name[locale]
+        : `${p.name[locale]} ${formatPrice(p.price, locale)}/${PERIOD[p.period][locale]}`,
+    )
     .join(" · ");
 }

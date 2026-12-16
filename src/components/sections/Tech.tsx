@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import Mascot from "@/components/ui/Mascot";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Reveal from "@/components/ui/Reveal";
 import { TECH_GROUPS } from "@/config/tech";
@@ -24,6 +25,22 @@ export default function Tech() {
           </Reveal>
         ))}
       </div>
+
+      {/* El robocito construye: sostiene un engranaje que gira, junto a una etiqueta de código. */}
+      <Reveal className="mt-10">
+        <div aria-hidden className="relative mx-auto flex h-[236px] w-full max-w-md items-center justify-center">
+          <span className="absolute h-52 w-52 rounded-full bg-brand-50 sm:h-56 sm:w-56" />
+          <span className="absolute h-64 w-64 rounded-full border border-brand-100 sm:h-72 sm:w-72" />
+          <span className="absolute left-[calc(50%-118px)] top-9 h-2.5 w-2.5 rounded-full bg-brand-600" />
+          <span className="absolute right-[calc(50%-112px)] top-20 h-2 w-2 rounded-full bg-brand-400" />
+          <span className="absolute bottom-9 left-[calc(50%-92px)] h-1.5 w-1.5 rounded-full bg-brand-300" />
+          <span className="absolute bottom-14 right-[calc(50%-104px)] h-1.5 w-1.5 rounded-full bg-brand-600/60" />
+          <Mascot pose="build" className="relative h-44 w-auto" />
+          <span className="absolute left-[calc(50%-142px)] top-12 rounded-xl border border-border bg-card px-3 py-2 font-mono text-sm font-bold text-brand-700 shadow-card">
+            &lt;/&gt;
+          </span>
+        </div>
+      </Reveal>
     </section>
   );
 }

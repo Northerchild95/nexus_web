@@ -34,7 +34,11 @@ export async function POST(req: Request) {
       { text, chatId, updateId: update.update_id ?? 0, locale, firstName: update.message?.from?.first_name },
       createDeps(),
     );
-    if (reply) await createSender()(chatId, reply.text, reply.menu);
+    if (reply) {
+      const send = createSender();
+      await send(chatId, reply.text, reply.menu);
+      for (const document of reply.documents ?? []) await send.sendDocument?.(chatId, document);
+    }
   } catch (e) {
     log.error("error procesando el mensaje", e);
   }

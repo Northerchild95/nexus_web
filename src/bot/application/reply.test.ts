@@ -254,6 +254,44 @@ test("sin Upstash, /vincular no promete un código", async () => {
   const r = await buildReply(msg("/vincular"), deps({ store: f.store, isAllowed: () => true }));
   assert.match(r!.text, /todavía no lo puedo hacer/);
 });
+test("/exportar envía CSV y PDF con los gastos del mes", async () => {
+  const f = fakeStore();
+  f.data.expenses = [
+    { id: "a", amount: 18000, category: "food", note: "almuerzo", date: "2026-11-07" },
+    { id: "b", amount: 5000, category: "transport", note: "bus", date: "2026-11-02" },
+    { id: "c", amount: 99999, category: "other", note: "viejo", date: "2026-10-30" },
+  ];
+  const r = await buildReply(msg("/exportar"), deps({ store: f.store, isAllowed: () => true }));
+  assert.match(r!.text, /2 gastos/);
+  assert.match(r!.text, /CSV y PDF/);
+  assert.deepEqual(r!.documents?.map((d) => d.filename), ["nexus-gastos-2026-11.csv", "nexus-gastos-2026-11.pdf"]);
+  assert.equal(r!.documents![0].mime, "text/csv; charset=utf-8");
+  assert.equal(r!.documents![1].mime, "application/pdf");
+  const csv = new TextDecoder().decode(r!.documents![0].content);
+  assert.ok(csv.includes("2026-11-02;transporte;bus;5000"));
+  assert.ok(!csv.includes("viejo"));
+});
+test("/exportar pdf adjunta solo el PDF y respeta el idioma guardado", async () => {
+  const f = fakeStore();
+  f.data.profile = { locale: "en" };
+  f.data.expenses = [{ id: "a", amount: 18000, category: "food", note: "lunch", date: "2026-11-07" }];
+  const r = await buildReply(msg("/exportar pdf"), deps({ store: f.store, isAllowed: () => true }));
+  assert.match(r!.text, /Formats: PDF/);
+  assert.deepEqual(r!.documents?.map((d) => d.filename), ["nexus-expenses-2026-11.pdf"]);
+});
+test("/exportar sin gastos no adjunta documentos", async () => {
+  const f = fakeStore();
+  const r = await buildReply(msg("/exportar"), deps({ store: f.store, isAllowed: () => true }));
+  assert.match(r!.text, /No hay gastos este mes/);
+  assert.equal(r!.documents, undefined);
+});
+test("/exportar no está disponible sin autorización", async () => {
+  const f = fakeStore();
+  f.data.expenses = [{ id: "a", amount: 18000, category: "food", note: "almuerzo", date: "2026-11-07" }];
+  const r = await buildReply(msg("/exportar"), deps({ store: f.store, isAllowed: () => false }));
+  assert.equal(r!.documents, undefined);
+  assert.equal(f.state.saves, 0);
+});
 test("/resumen diario y /zona actualizan el perfil", async () => {
   const f = fakeStore();
   const d = deps({ store: f.store, isAllowed: () => true });

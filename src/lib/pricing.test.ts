@@ -29,12 +29,16 @@ test("formatea la moneda configurada", () => {
 });
 
 test("la versión de una línea cabe en la tarjeta decorativa", () => {
-  const es = pricingOneLiner("es");
+  const es = pricingOneLiner("es").replace(/\u00a0/g, " ");
   assert.match(es, /Gratis/);
   assert.match(es, /Pro/);
   assert.match(es, /Life/);
   assert.equal(es.split("\n").length, 1);
-  assert.match(pricingOneLiner("en"), /Free/);
+  assert.doesNotMatch(es, /\$\s*0/);
+  assert.match(es, /Gratis · Pro \$ 29\.000\/mes · Life \$ 59\.000\/mes/);
+  const en = pricingOneLiner("en").replace(/\u00a0/g, " ");
+  assert.match(en, /Free/);
+  assert.match(en, /^Free · Pro COP 29,000\/month · Life COP 59,000\/month$/);
 });
 
 test("si se vacían los precios, vuelve el texto pendiente", () => {

@@ -66,6 +66,15 @@ test("resumen y zona horaria", () => {
   assert.deepEqual(parseCommand("resumen off"), { action: "set_digest", frequency: "off" });
   assert.deepEqual(parseCommand("zona America/Bogota"), { action: "set_timezone", timezone: "America/Bogota" });
 });
+test("exportar gastos: formatos, alias y variantes en ambos idiomas", () => {
+  assert.deepEqual(parseCommand("/exportar"), { action: "export_expenses", format: "all" });
+  assert.deepEqual(parseCommand("/export"), { action: "export_expenses", format: "all" });
+  assert.deepEqual(parseCommand("/exportar csv"), { action: "export_expenses", format: "csv" });
+  assert.deepEqual(parseCommand("exportar gastos en pdf"), { action: "export_expenses", format: "pdf" });
+  assert.deepEqual(parseCommand("export expenses as excel"), { action: "export_expenses", format: "csv" });
+  assert.deepEqual(parseCommand("/exportar@nexus_bot pdf"), { action: "export_expenses", format: "pdf" });
+  assert.equal(parseCommand("exportar conclusiones"), null);
+});
 test("lenguaje natural para idioma, tono y perfil", () => {
   assert.deepEqual(parseCommand("habla en español"), { action: "set_locale", locale: "es" });
   assert.deepEqual(parseCommand("por favor speak English"), { action: "set_locale", locale: "en" });

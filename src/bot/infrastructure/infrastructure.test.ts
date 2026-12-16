@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createChatDeps, createDeps, createDigestDeps } from "./composition";
+import { createChatDeps, createDeps, createDigestDeps, createFeedbackDeps } from "./composition";
 import { createGroqAgent } from "./groqAgent";
 import { createGroqConverser } from "./groqConverser";
 import { buildKeyboard, createTelegramSender } from "./telegramApi";
+import { createUpstashFeedback } from "./upstashFeedback";
 import { createUpstashStore } from "./upstashStore";
 
 const jsonRes = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -61,6 +62,55 @@ test("Telegram: teclado en filas de dos y envío", async () => {
   await createTelegramSender("T", (async (_u: unknown, init: RequestInit) => { body = JSON.parse(init.body as string); return jsonRes({ ok: true }); }) as typeof fetch)(9, "hola", ["x"]);
   assert.equal(body.chat_id, 9);
   assert.ok(body.reply_markup);
+});
+test("Telegram: sendDocument envía multipart con chat_id, nombre y bytes", async () => {
+  let url = "";
+  let init: RequestInit = {};
+  const sender = createTelegramSender("T", (async (u: unknown, i: RequestInit) => {
+    url = String(u); init = i; return jsonRes({ ok: true });
+  }) as typeof fetch);
+  assert.ok(sender.sendDocument);
+  const content = new TextEncoder().encode("Fecha;Categoría\r\n");
+  await sender.sendDocument!(9, { filename: "nexus-gastos-2026-12.csv", content, mime: "text/csv; charset=utf-8" });
+  assert.ok(url.endsWith("/botT/sendDocument"));
+  assert.equal(init.method, "POST");
+  const form = init.body as FormData;
+  assert.ok(form instanceof FormData);
+  assert.equal(form.get("chat_id"), "9");
+  const file = form.get("document") as File;
+  assert.equal(file.name, "nexus-gastos-2026-12.csv");
+  assert.equal(file.type, "text/csv; charset=utf-8");
+  assert.deepEqual(new Uint8Array(await file.arrayBuffer()), content);
+});
+test("Telegram: un error al enviar el documento se registra y no lanza", async () => {
+  const sender = createTelegramSender("T", (async () => jsonRes({ ok: false }, 500)) as typeof fetch);
+  await sender.sendDocument!(9, { filename: "a.pdf", content: new Uint8Array([37, 80, 68, 70]), mime: "application/pdf" });
+  const offline = createTelegramSender("T", (async () => { throw new Error("red"); }) as typeof fetch);
+  await offline.sendDocument!(9, { filename: "a.pdf", content: new Uint8Array([1]), mime: "application/pdf" });
+});
+test("feedback anónimo: INCR total y diario + EXPIRE de 90 días", async () => {
+  const calls: unknown[] = [];
+  const record = createUpstashFeedback("https://u", "tok", (async (_u: unknown, init: RequestInit) => {
+    calls.push(JSON.parse(init.body as string)); return jsonRes({ result: 1 });
+  }) as typeof fetch, () => "2026-12-16");
+  await record("up");
+  await record("down");
+  assert.deepEqual(calls, [
+    ["INCR", "nexus:feedback:up"],
+    ["INCR", "nexus:feedback:up:2026-12-16"],
+    ["EXPIRE", "nexus:feedback:up:2026-12-16", 90 * 86400],
+    ["INCR", "nexus:feedback:down"],
+    ["INCR", "nexus:feedback:down:2026-12-16"],
+    ["EXPIRE", "nexus:feedback:down:2026-12-16", 90 * 86400],
+  ]);
+});
+test("composición del feedback: limitador 40/10 min y registro solo con Upstash", async () => {
+  const empty = createFeedbackDeps({});
+  assert.equal(empty.record, null);
+  for (let i = 0; i < 40; i++) assert.equal(await empty.limiter.allow("ip-test"), true, `voto ${i + 1}`);
+  assert.equal(await empty.limiter.allow("ip-test"), false);
+  const full = createFeedbackDeps({ UPSTASH_REDIS_REST_URL: "u", UPSTASH_REDIS_REST_TOKEN: "t" });
+  assert.ok(full.record);
 });
 test("composición: lee el entorno y deja piezas en null si faltan", () => {
   const empty = createDeps({});

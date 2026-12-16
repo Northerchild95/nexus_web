@@ -142,6 +142,9 @@ export function execute(a: Action, d: UserData, loc: BotLocale, today: string): 
     }
     case "pricing":
       return { changed: false, text: pricingSummary(loc) };
+    // El caso de uso arma los archivos y los adjunta; aquí solo hay un texto de respaldo.
+    case "export_expenses":
+      return { changed: false, text: T("Preparando exportación…", "Preparing export…") };
     // El caso de uso sustituye estos textos por el resultado real de la operación de vínculo.
     case "link_start":
       return { changed: false, text: T("Generando código…", "Generating code…") };

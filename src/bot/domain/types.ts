@@ -11,6 +11,7 @@ export type DigestFrequency = (typeof DIGEST_FREQUENCIES)[number];
 export const GUIDE_KEYS = ["focus", "tasks", "habits", "finance", "digest", "link"] as const;
 export type GuideKey = (typeof GUIDE_KEYS)[number];
 export const DEFAULT_TIMEZONE = "America/Bogota";
+export type ExportFormat = "all" | "csv" | "pdf";
 
 export type Expense = { id: string; amount: number; category: Category; note: string; date: string };
 export type Task = { id: string; title: string; due?: string; priority: Priority; done: boolean };
@@ -62,6 +63,7 @@ export type Action =
   | { action: "pricing" }
   | { action: "link_start" }
   | { action: "unlink_all" }
+  | { action: "export_expenses"; format: ExportFormat }
   | { action: "guide"; key: GuideKey }
   | { action: "faq" }
   | { action: "unsupported" };

@@ -26,7 +26,12 @@ export interface LinkStore {
 }
 export type Agent = (text: string, locale: BotLocale, today: string, history?: ChatTurn[], tone?: Tone) => Promise<Action | null>;
 export type Answerer = (question: string, locale: BotLocale, history?: ChatTurn[], tone?: Tone) => Promise<string | null>;
-export type Sender = (chatId: number, text: string, menu?: string[]) => Promise<void>;
+/** Archivo saliente (CSV, PDF…). `content` viaja ya codificado para no depender de Node en la capa de aplicación. */
+export type OutgoingDocument = { filename: string; content: Uint8Array; mime: string };
+/** Envía texto y, si el canal lo soporta, documentos. `sendDocument` es opcional (los tests usan un emisor plano). */
+export type Sender = ((chatId: number, text: string, menu?: string[]) => Promise<void>) & {
+  sendDocument?: (chatId: number, document: OutgoingDocument) => Promise<void>;
+};
 
 import type { RateLimiter } from "../../shared/application/ports";
 export type { RateLimiter };

@@ -51,7 +51,7 @@ Los secretos nunca van en código ni en variables `NEXT_PUBLIC_*` (salvo el usua
 
 ## Bot personal (gastos, tareas, hábitos)
 Para chats autorizados (`TELEGRAM_ALLOWED_CHAT_IDS`) y con Upstash configurado:
-- Comandos fijos, sin IA: `gasto 18000 almuerzo`, `tarea pagar internet`, `hecho internet`, `habito ejercicio`, `mis tareas`, `mis gastos`.
+- Comandos fijos, sin IA: `gasto 18000 almuerzo`, `tarea pagar internet`, `hecho internet`, `habito ejercicio`, `mis tareas`, `mis gastos`, `/exportar`.
 - Texto libre (requiere `GROQ_API_KEY`): "gasté 18 mil en almuerzo", "recuérdame..." (no soportado aún), "¿cuánto llevo en comida este mes?".
 - El LLM solo devuelve una acción JSON; `src/bot/domain/validate.ts` la valida antes de guardar. Los datos viven en Redis bajo `nexus:user:<chatId>`.
 - Perfil: el mismo registro guarda `profile` (nombre, idioma, tono, resumen y zona; `src/bot/domain/types.ts`). El nombre se toma de Telegram la primera vez y se cambia con `llámame X`; el idioma también se entiende en lenguaje natural (`habla en español`, `speak English`, `cambia a inglés`) y queda guardado, igual que el tono (`habla más cercano`, `sé más directo`). `¿recuerdas mi nombre?` responde leyendo el perfil. El idioma ambiguo por defecto es español, como la web. Solo se guarda para chats autorizados.
@@ -61,6 +61,7 @@ Para chats autorizados (`TELEGRAM_ALLOWED_CHAT_IDS`) y con Upstash configurado:
 - Correcciones y tono: `/deshacer` revierte la última acción (pila inversa acotada en `UserData.undo`). `tono cercano|directo|motivador` cambia el estilo de las respuestas de IA (`src/bot/domain/tones.ts`).
 - Presupuesto: las respuestas de IA de Telegram comparten 300 consultas al día (`bot:ai:` en Upstash); al agotarse cae a la FAQ. La web tiene su propio cupo.
 - Resúmenes proactivos: en un chat autorizado, `resumen diario` o `resumen semanal` los activa y `resumen off` los desactiva. La zona se ajusta con `zona America/Bogota` (cualquier zona IANA). `vercel.json` llama a `/api/cron/digest` a las 13:00 UTC (08:00 Colombia); la ruta exige `Authorization: Bearer $CRON_SECRET`. El texto es determinista (sin IA), usa el idioma del perfil, destaca las tareas que vencen hoy y se salta perfiles sin datos. Una marca `SET ... NX EX 3600` evita duplicados si el cron se ejecuta dos veces; si Telegram falla, se libera para reintentar. El plan Hobby de Vercel permite 1 cron al día. Para probarlo: `curl -H "Authorization: Bearer $CRON_SECRET" https://TU-DOMINIO/api/cron/digest`.
+- Exportar gastos: `/exportar` (o `/export`, «exportar gastos en pdf») envía los gastos del mes en CSV para Excel (BOM UTF-8, separador `;`, importes enteros sin separadores y notas neutralizadas contra fórmulas) y PDF generado sin dependencias (`src/bot/domain/exportExpenses.ts`). `/exportar csv` y `/exportar pdf` piden solo uno; si no hay gastos del mes no se adjunta nada.
 - Todavía no hay recordatorios puntuales (necesitan tareas programadas) ni conexión con la app móvil.
 
 ## Vínculo web ↔ Telegram
@@ -113,6 +114,8 @@ Depurar: los logs son una línea JSON `{"level","scope","msg"}`. En Vercel filtr
 - Solo es público: no recibe el almacén de datos, así que no puede leer ni escribir datos personales.
 - Protecciones: verificación de origen, tope de tamaño, 300 caracteres por mensaje, 20 mensajes por visitante cada 10 min y 600 respuestas de IA al día en total (ajusta en `createChatDeps`). Con Upstash los contadores se comparten entre instancias; sin él, o si falla, se usa memoria.
 - Sin `GROQ_API_KEY` el chat sigue funcionando solo con la FAQ.
+- Voz: dictado con la Web Speech API (`SpeechRecognition`) y lectura de respuestas con `speechSynthesis` (`src/lib/chatVoice.ts`). El dictado pide consentimiento una vez (`localStorage`, clave `nexus-chat-voice-consent`) porque el navegador puede enviar el audio a servidores externos; lo dictado solo rellena el borrador y nunca se envía solo. La lectura se detiene al cerrar, reiniciar o enviar.
+- Feedback anónimo: 👍/👎 en cada respuesta llama a `POST /api/chat/feedback` (origen propio, cuerpo ≤ 256 bytes, 40 votos por visitante cada 10 min). Sin Upstash solo se registra en el log; con Upstash incrementa contadores agregados `nexus:feedback:<up|down>` y `nexus:feedback:<up|down>:<YYYY-MM-DD>` (caducidad 90 días), sin guardar texto ni IP.
 
 ## FAQ animada
 La duración y la curva están en `src/config/ui.ts` (`FAQ_ANIMATION_MS`, `FAQ_EASING`). Respeta `prefers-reduced-motion`.

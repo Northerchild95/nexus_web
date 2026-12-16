@@ -2,20 +2,21 @@ import { randomInt } from "node:crypto";
 import { BOT_HISTORY_LIMIT } from "../../config/bot";
 import type { ChatTurn } from "../../config/chat";
 import { createLogger } from "../../lib/logger";
-import { execute } from "../domain/actions";
+import { execute, money } from "../domain/actions";
 import { parseCommand } from "../domain/commands";
+import { buildExpenseExport } from "../domain/exportExpenses";
 import { faqScore, norm } from "../domain/faq";
 import { KNOWLEDGE, type BotLocale } from "../domain/knowledge";
 import { buildMenu } from "../domain/menu";
 import { applyTone } from "../domain/tones";
 import { isQuestion } from "../domain/detect";
 import type { UserData } from "../domain/types";
-import type { Deps } from "./ports";
+import type { Deps, OutgoingDocument } from "./ports";
 import { answerPublic } from "./publicReply";
 
 const log = createLogger("bot");
 
-export type Reply = { text: string; menu: string[] };
+export type Reply = { text: string; menu: string[]; documents?: OutgoingDocument[] };
 export type ReplyInput = { text: string; chatId: number; updateId: number; locale: BotLocale; firstName?: string };
 
 /**
@@ -151,6 +152,31 @@ export async function buildReply({ text, chatId, updateId, locale, firstName }: 
       if (action?.action === "unlink_all") {
         await deps.links?.unbindChat(chatId);
         return finish({ text: T("Chat web desvinculado.", "Web chat unlinked."), menu }, false);
+      }
+      if (action?.action === "export_expenses") {
+        const exp = buildExpenseExport(data, resolvedLocale, today, action.format);
+        if (!exp.count) {
+          return finish({
+            text: T(
+              "No hay gastos este mes para exportar. Registra uno con «gasto 18000 almuerzo».",
+              "There are no expenses this month to export. Log one with \"spent 18000 on lunch\".",
+            ),
+            menu,
+          }, false);
+        }
+        const formats = action.format === "csv"
+          ? "CSV"
+          : action.format === "pdf"
+            ? "PDF"
+            : T("CSV y PDF", "CSV and PDF");
+        return finish({
+          text: T(
+            `Listo. Te envío los gastos de este mes: ${exp.count} ${exp.count === 1 ? "gasto" : "gastos"}, total ${money(exp.total, resolvedLocale)}. Formatos: ${formats}.`,
+            `Done. Here are this month's expenses: ${exp.count} ${exp.count === 1 ? "expense" : "expenses"}, total ${money(exp.total, resolvedLocale)}. Formats: ${formats}.`,
+          ),
+          menu,
+          documents: exp.documents,
+        }, false);
       }
       if (action?.action === "unsupported") {
         const faq = faqScore(text, resolvedLocale);
