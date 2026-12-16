@@ -6,6 +6,7 @@ import {
   getRecognitionCtor,
   grantVoiceConsent,
   hasVoiceConsent,
+  isPermissionErrorName,
   joinDictation,
   pickVoice,
   readRecognition,
@@ -89,6 +90,10 @@ test("errores del micrófono: permiso denegado vs fallo genérico", () => {
   assert.equal(recognitionErrorKind("service-not-allowed"), "denied");
   assert.equal(recognitionErrorKind("no-speech"), "error");
   assert.equal(recognitionErrorKind(undefined), "error");
+  assert.equal(isPermissionErrorName("NotAllowedError"), true);
+  assert.equal(isPermissionErrorName("SecurityError"), true);
+  assert.equal(isPermissionErrorName("NotFoundError"), false);
+  assert.equal(isPermissionErrorName(undefined), false);
 });
 
 test("joinDictation separa con un espacio, limpia espacios y respeta el máximo", () => {

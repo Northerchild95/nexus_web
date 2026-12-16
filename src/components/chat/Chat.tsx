@@ -53,7 +53,9 @@ export default function Chat() {
         exportPdf: t("exportPdf"), exported: t("exported"),
         listen: t("listen"), stopSpeaking: t("stopSpeaking"), dictate: t("dictate"), stopDictation: t("stopDictation"),
         dictating: t("dictating"), voiceTitle: t("voiceTitle"), voiceNote: t("voiceNote"), voiceAllow: t("voiceAllow"),
-        voiceCancel: t("voiceCancel"), micDenied: t("micDenied"), micError: t("micError"), helpful: t("helpful"),
+        voiceCancel: t("voiceCancel"), micDeniedTitle: t("micDeniedTitle"), micDenied: t("micDenied"),
+        micErrorTitle: t("micErrorTitle"), micError: t("micError"), micInsecureTitle: t("micInsecureTitle"),
+        micInsecure: t("micInsecure"), micRetry: t("micRetry"), dismiss: t("dismiss"), helpful: t("helpful"),
         notHelpful: t("notHelpful"), feedbackThanks: t("feedbackThanks"),
       }}
     />

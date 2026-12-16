@@ -21,6 +21,7 @@ import {
   getRecognitionCtor,
   grantVoiceConsent,
   hasVoiceConsent,
+  isPermissionErrorName,
   joinDictation,
   pickVoice,
   readRecognition,
@@ -39,7 +40,9 @@ export type ChatLabels = {
   subtitle: string; aiNote: string; privacy: string; copy: string; copied: string; retry: string;
   followUps: string; export: string; exportHint: string; exportTxt: string; exportMd: string; exportPdf: string; exported: string;
   listen: string; stopSpeaking: string; dictate: string; stopDictation: string; dictating: string;
-  voiceTitle: string; voiceNote: string; voiceAllow: string; voiceCancel: string; micDenied: string; micError: string;
+  voiceTitle: string; voiceNote: string; voiceAllow: string; voiceCancel: string;
+  micDeniedTitle: string; micDenied: string; micErrorTitle: string; micError: string;
+  micInsecureTitle: string; micInsecure: string; micRetry: string; dismiss: string;
   helpful: string; notHelpful: string; feedbackThanks: string;
 };
 
@@ -165,6 +168,42 @@ function MicIcon() {
       <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
     </svg>
   );
+}
+
+function AlertIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3.5 2.8 19.5h18.4L12 3.5z" />
+      <path d="M12 9.5v4.5M12 17h.01" />
+    </svg>
+  );
+}
+
+type VoiceAlertKind = "denied" | "error" | "insecure";
+
+/** Estado del permiso de micrófono; null si el navegador no permite consultarlo. */
+async function queryMicPermission(): Promise<PermissionState | null> {
+  try {
+    if (!navigator.permissions?.query) return null;
+    const status = await navigator.permissions.query({ name: "microphone" } as unknown as PermissionDescriptor);
+    return status.state;
+  } catch {
+    return null;
+  }
+}
+
+/** Pide el micrófono para que el navegador muestre su diálogo nativo de permiso. */
+async function requestMicAccess(): Promise<"granted" | "denied" | "error" | "unsupported"> {
+  const media = navigator.mediaDevices;
+  if (!media?.getUserMedia) return "unsupported";
+  try {
+    const stream = await media.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => track.stop());
+    return "granted";
+  } catch (err) {
+    return isPermissionErrorName((err as { name?: string } | null)?.name) ? "denied" : "error";
+  }
 }
 
 /** Copia al portapapeles con un plan B para navegadores o contextos sin Clipboard API. */
@@ -323,7 +362,7 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
   const [consent, setConsent] = useState(false);
   const [showConsent, setShowConsent] = useState(false);
   const [dictating, setDictating] = useState(false);
-  const [voiceError, setVoiceError] = useState("");
+  const [voiceAlert, setVoiceAlert] = useState<VoiceAlertKind | null>(null);
   const [speakingId, setSpeakingId] = useState<number | null>(null);
   // Votos 👍/👎 por id de mensaje; el clic en el mismo voto no reenvía.
   const [votes, setVotes] = useState<Record<number, FeedbackVote>>({});
@@ -398,6 +437,7 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
       }
     }
     setDictating(false);
+    setVoiceAlert(null);
   }, []);
 
   // Escape cierra; Tab queda atrapado dentro del diálogo mientras está abierto.
@@ -474,20 +514,37 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
   }, []);
 
   /** Arranca una sesión de dictado nueva; los callbacks de sesiones viejas se ignoran por token. */
-  const startDictation = () => {
+  const startDictation = async () => {
     const Ctor = getRecognitionCtor(window as unknown as SpeechWindow);
     if (!Ctor) return;
     stopSpeaking();
     stopDictation();
-    setVoiceError("");
+    if (window.isSecureContext === false) {
+      setVoiceAlert("insecure");
+      return;
+    }
     const mine = ++recognitionToken.current;
+    const permission = await queryMicPermission();
+    if (mine !== recognitionToken.current) return;
+    if (permission === "denied") {
+      setVoiceAlert("denied");
+      return;
+    }
+    // Sin permiso previo pedimos el micrófono para que el navegador muestre su diálogo nativo.
+    if (permission !== "granted") {
+      const access = await requestMicAccess();
+      if (mine !== recognitionToken.current) return;
+      if (access !== "granted" && access !== "unsupported") {
+        setVoiceAlert(access);
+        return;
+      }
+    }
     const base = draftRef.current;
     let rec: RecognitionLike;
     try {
       rec = new Ctor();
     } catch {
-      setVoiceError(labels.micError);
-      announce(labels.micError);
+      setVoiceAlert("error");
       return;
     }
     rec.lang = voiceLang(locale);
@@ -508,9 +565,7 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
     rec.onerror = (event) => {
       if (mine !== recognitionToken.current) return;
       if (event.error === "aborted") return;
-      const msg = recognitionErrorKind(event.error) === "denied" ? labels.micDenied : labels.micError;
-      setVoiceError(msg);
-      announce(msg);
+      setVoiceAlert(recognitionErrorKind(event.error) === "denied" ? "denied" : "error");
       // Algunos navegadores no disparan `end` tras un error: cerramos la sesión aquí mismo.
       recognitionToken.current++;
       recognition.current = null;
@@ -528,11 +583,11 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
       rec.start();
       setDictating(true);
       announce(labels.dictating);
-    } catch {
+    } catch (err) {
       recognition.current = null;
       setDictating(false);
-      setVoiceError(labels.micError);
-      announce(labels.micError);
+      const denied = isPermissionErrorName((err as { name?: string } | null)?.name);
+      setVoiceAlert(denied ? "denied" : "error");
     }
   };
 
@@ -542,13 +597,14 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
       return;
     }
     if (!consent) {
+      setVoiceAlert(null);
       setShowLink(false);
       setShowExport(false);
       setShowConsent(true);
       return;
     }
     setShowConsent(false);
-    startDictation();
+    void startDictation();
   };
 
   const allowVoice = () => {
@@ -559,7 +615,7 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
     }
     setConsent(true);
     setShowConsent(false);
-    startDictation();
+    void startDictation();
   };
 
   const toggleSpeak = (message: ChatMessage) => {
@@ -679,7 +735,6 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
     setShowLink(false);
     setShowExport(false);
     setShowConsent(false);
-    setVoiceError("");
     setCopiedId(null);
     setVotes({});
     void reset();
@@ -687,6 +742,12 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
   };
 
   const showCounter = draft.length >= CHAT_MAX_LENGTH - 60;
+  const voiceAlertCopy = voiceAlert
+    ? {
+        title: voiceAlert === "denied" ? labels.micDeniedTitle : voiceAlert === "insecure" ? labels.micInsecureTitle : labels.micErrorTitle,
+        message: voiceAlert === "denied" ? labels.micDenied : voiceAlert === "insecure" ? labels.micInsecure : labels.micError,
+      }
+    : null;
 
   return (
     <>
@@ -964,10 +1025,35 @@ export default function ChatWidget({ locale, labels, suggestions, followUps, fea
             </div>
           )}
 
+          {voiceAlert && voiceAlertCopy && (
+            <div className="border-t border-border px-4 py-3 sm:px-5">
+              <div
+                id="nexus-voice-alert"
+                role="alert"
+                className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3 shadow-card"
+              >
+                <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-danger/10 text-danger">
+                  <AlertIcon />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-label font-semibold leading-5 text-ink">{voiceAlertCopy.title}</p>
+                  <p className="mt-0.5 text-xs leading-4 text-muted">{voiceAlertCopy.message}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {voiceAlert !== "insecure" && (
+                      <button type="button" onClick={() => void startDictation()} className={buttonStyles("primary")}>
+                        {labels.micRetry}
+                      </button>
+                    )}
+                    <button type="button" onClick={() => setVoiceAlert(null)} className={buttonStyles("ghost")}>
+                      {labels.dismiss}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={submit} className="border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            {voiceError && (
-              <p role="alert" className="mb-2 px-1 text-xs leading-4 text-danger">{voiceError}</p>
-            )}
             <div className="flex items-end gap-1 rounded-2xl border border-border bg-surfaceSoft p-1.5 pl-4 transition-colors focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-300/30">
               <input
                 ref={input}

@@ -91,6 +91,11 @@ export function recognitionErrorKind(code: string | undefined): MicErrorKind {
   return code === "not-allowed" || code === "service-not-allowed" ? "denied" : "error";
 }
 
+/** Nombres de DOMException de getUserMedia/start() que equivalen a permiso denegado. */
+export function isPermissionErrorName(name: string | undefined): boolean {
+  return name === "NotAllowedError" || name === "SecurityError";
+}
+
 /** Añade texto al borrador con un solo espacio de separación y sin pasar del máximo. */
 export function joinDictation(base: string, extra: string, max: number): string {
   const clean = extra.replace(/\s+/g, " ").trim();
